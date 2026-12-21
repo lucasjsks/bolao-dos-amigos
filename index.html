@@ -11,8 +11,8 @@
 <meta property="og:title" content="Bolão dos Amigos — Prêmio de R$ 500">
 <meta property="og:description" content="Marque seus palpites nos 10 jogos, pague no Pix e acompanhe sua aposta.">
 <meta property="og:image" content="img/logo-preto.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/anton-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format('woff2')}@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format('woff2')}</style>
 <script>
 /* =========================================================
    CONFIGURAÇÃO — cole aqui os dados do seu projeto Supabase
@@ -188,25 +188,28 @@ a{color:inherit}
 .ups{display:flex;gap:8px;grid-column:1/-1}.up{flex:1;display:flex;align-items:center;gap:8px;border:1px dashed var(--line);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--mut);cursor:pointer;min-height:44px}.up input{position:absolute;width:1px;height:1px;opacity:0}
 .day{font:800 15px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--ink);margin:22px 0 10px;display:flex;align-items:center;gap:10px}
 .day::after{content:"";flex:1;height:1px;background:var(--line)}
-.game{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px;transition:border-color .2s}
-.game{box-shadow:0 2px 14px #0000000a}.game.done{border-color:var(--y);box-shadow:0 0 0 1px var(--y)}
-.game .meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-bottom:12px}
-.game .meta .n{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff!important;font-weight:700;font-size:12px;color:var(--ink)}
-.game .meta b{color:var(--ink);font-weight:700;flex:1}
-.game .meta .hr{font:400 18px Anton,sans-serif;color:var(--ink);display:flex;align-items:center;gap:8px;white-space:nowrap}.game .meta .hr small{font:700 13px Barlow,sans-serif;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:3px 8px;color:var(--ink)}
-.teams{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);align-items:center;gap:6px;margin-bottom:14px}
-.tm{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font:700 18px "Barlow Condensed",sans-serif;line-height:1.1}
-.tm .cr.lg{width:56px;height:56px}
-.teams .vs{text-align:center;color:var(--mut);font-weight:700}
-.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.opt{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--bg2);color:var(--mut);border:2px solid var(--line);min-height:50px;padding:0 6px;font-size:14px;font-weight:700;transition:transform .1s,background .15s}
-.opt b{font:400 20px Anton,sans-serif;color:var(--ink)}
-.opt:active{transform:scale(.96)}
-.opt.sel{background:var(--y);color:#1b1500;border-color:var(--y)}.opt.sel b{color:#1b1500}
+.game{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px 10px;margin-bottom:8px;box-shadow:0 1px 6px #00000008;transition:border-color .2s}
+.game.done{border-color:var(--y);box-shadow:0 0 0 1px var(--y)}
+.game .meta{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);margin-bottom:6px;line-height:1.2}
+.game .meta .n{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;font-size:10px;flex:none}
+.game .meta .lg{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.game .meta .hr{font-weight:700;color:var(--ink);white-space:nowrap}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
+.tm{display:flex;align-items:center;gap:5px;font:700 15px "Barlow Condensed",sans-serif;line-height:1.05;min-width:0}
+.tm span{overflow-wrap:break-word;hyphens:auto}
+.tm.h{justify-content:flex-end;text-align:right}
+.tm .cr{width:24px;height:24px;padding:1px;flex:none}
+.opts{display:flex;gap:3px}
+.opt{width:38px;min-height:40px;padding:0;border-radius:10px;background:var(--bg2);color:var(--ink);border:2px solid var(--line);font:400 18px Anton,sans-serif;transition:transform .1s,background .15s}
+.opt:active{transform:scale(.94)}
+.opt.sel{background:var(--y);color:#1b1500;border-color:var(--y)}
+.opt.ok{box-shadow:0 0 0 2px #16a34a}
+.day{margin:14px 0 8px!important}
+@media(min-width:900px){#games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}#games .day{grid-column:1/-1}}
+@media(max-width:360px){.opt{width:34px}.tm{font-size:13px}.tm .cr{width:20px;height:20px}}
 .prog{position:sticky;top:60px;z-index:5;background:var(--bg);padding:8px 0 10px;margin-bottom:4px}
 .bar{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--y);border-radius:99px;transition:width .25s}
 .tools{display:flex;gap:8px;margin-top:10px}.tools .btn{min-height:40px;font-size:14px;flex:1}
-@media(min-width:720px){#games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}#games .day{grid-column:1/-1}}
 
 .opt.ok{box-shadow:0 0 0 3px var(--g)}
 .form{display:grid;gap:12px;margin:18px 0}
@@ -539,9 +542,9 @@ function renderGames(){
     const hh=d?String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):esc(g.quando);
     const head=day&&day!==lastDay?`<h3 class="day">${esc(day)}</h3>`:'';if(day)lastDay=day;
     const lab={'1':'Casa','X':'Empate','2':'Fora'};
-    return head+`<div class="game${picks[i].length?' done':''}" id="g${i}"><div class="meta"><span class="n">${i+1}</span><b>${esc(g.liga||'')}</b><span class="hr">${d?`<small>${DIAS[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}</small>`:''}${hh}</span></div>
-<div class="teams"><div class="tm">${crest(g.casa,g.ec,'lg')}<span>${esc(g.casa)}</span></div><span class="vs">x</span><div class="tm">${crest(g.fora,g.ef,'lg')}<span>${esc(g.fora)}</span></div></div>
-<div class="opts">${OPTS.map(o=>`<button class="opt${picks[i].includes(o)?' sel':''}${g.res===o?' ok':''}" data-g="${i}" data-o="${o}" aria-pressed="${picks[i].includes(o)}" aria-label="${lab[o]}: ${o==='1'?esc(g.casa):o==='2'?esc(g.fora):'empate'}" ${aberta?'':'disabled'}><b>${o}</b>${lab[o]}</button>`).join('')}</div></div>`}).join('');
+    const btn=o=>`<button class="opt${picks[i].includes(o)?' sel':''}${g.res===o?' ok':''}" data-g="${i}" data-o="${o}" aria-pressed="${picks[i].includes(o)}" aria-label="${lab[o]}: ${o==='1'?esc(g.casa):o==='2'?esc(g.fora):'empate'}" ${aberta?'':'disabled'}>${o}</button>`;
+    return head+`<div class="game${picks[i].length?' done':''}" id="g${i}"><div class="meta"><span class="n">${i+1}</span><span class="lg">${esc(g.liga||'')}</span><span class="hr">${d?DIAS[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' · ':''}${hh}</span></div>
+<div class="line"><div class="tm h"><span>${esc(g.casa)}</span>${crest(g.casa,g.ec)}</div><div class="opts">${OPTS.map(btn).join('')}</div><div class="tm a">${crest(g.fora,g.ef)}<span>${esc(g.fora)}</span></div></div></div>`}).join('');
 }
 function tick(){
   const r=st.rodada;const ds=(r?.jogos||[]).map(g=>parseQ(g.quando)).filter(Boolean).sort((a,b)=>a-b);
