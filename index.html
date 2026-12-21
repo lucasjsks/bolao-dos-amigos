@@ -246,6 +246,10 @@ a{color:inherit}
 .tgrid td.m{width:30px;text-align:center;padding:7px 2px}.tgrid td.a{text-align:right}
 .dot{display:inline-block;width:16px;height:16px;border-radius:50%;background:#0b1a10}
 .tgrid tr.h{background:#fff3c2}
+.steps2{margin:10px 0 12px;padding-left:20px;font-size:14px;color:#3d4a43}.steps2 li{margin-bottom:6px}
+.btn.zap{background:#1fa855;color:#fff}
+.vsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}.vsum div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.vsum b{display:block;font:400 20px Anton,sans-serif}.vsum span{font-size:12px;color:var(--mut)}
+@media(max-width:520px){.vsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .okb{display:flex;gap:14px;align-items:center;background:#e9f8ee;border:1px solid #b9e6c9;border-radius:18px;padding:14px 16px;margin-bottom:14px}
 .okb .ck{flex:none;width:44px;height:44px;border-radius:50%;background:#16a34a;color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800}
 .okb b{display:block;font-size:18px}.okb span{font-size:14px;color:#2f4a3a}.okb span b{display:inline;font-size:15px;color:var(--ink)}
@@ -325,7 +329,7 @@ a{color:inherit}
 <div class="adm">
 <h3>Configuração</h3>
 <div class="form" style="margin:0">
-<div><label for="cPix">Sua chave Pix</label><input id="cPix" placeholder="CPF, e-mail, celular (+5586...) ou aleatória"></div>
+<div><label for="cPix">Sua chave Pix</label><input id="cPix" placeholder="Celular no formato +5586981931921"></div>
 <div class="row"><div><label for="cNome">Nome do recebedor</label><input id="cNome"></div><div><label for="cCid">Cidade</label><input id="cCid" placeholder="Teresina"></div></div>
 <div class="row"><div><label for="cValor">Valor do bilhete (R$)</label><input id="cValor" inputmode="decimal"></div><div><label for="cPremio">Prêmio (R$)</label><input id="cPremio" inputmode="decimal"></div></div>
 <div><label for="cWhats">Seu WhatsApp (recebe comprovantes)</label><input id="cWhats" inputmode="tel"></div>
@@ -347,7 +351,8 @@ a{color:inherit}
 </div>
 <div class="adm">
 <h3>Validar pagamentos</h3>
-<p class="hint" style="margin-top:0">Confira o Pix no banco e toque em Validar.</p>
+<p class="hint" style="margin-top:0">Quando chegar o comprovante no WhatsApp, confira no banco e toque em <b>Validar</b>. Depois toque em <b>Avisar</b> para mandar a confirmação para a pessoa. Toque no nome para ver os palpites.</p>
+<div class="vsum" id="vSum"></div>
 <div class="list" id="vList"></div>
 </div>
 </div>
@@ -456,6 +461,7 @@ function parseQ(q){const m=String(q||'').match(/(\d{1,2})\/(\d{1,2})\D+(\d{1,2})
 const DIAS_L=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const fmtQ=q=>{const d=parseQ(q);return d?DIAS[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):String(q||'')};
+const fmtTel=n=>{let d=String(n||'').replace(/\D/g,'');if(d.startsWith('55')&&d.length>11)d=d.slice(2);return d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length===10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:String(n||'')};
 const wa=(n,m)=>{let p=String(n||'').replace(/\D/g,'');if(p&&!p.startsWith('55'))p='55'+p;const a=document.createElement('a');a.href='https://wa.me/'+p+'?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()};
 const hits=t=>{const j=st.rodada?.jogos||[];let h=0,r=0;j.forEach((g,i)=>{if(g.res){r++;if(t.palpites[i]?.includes(g.res))h++}});return{h,r}};
 
@@ -591,13 +597,14 @@ function drawTicket({t,rodada,valid}){
 <div class="tfoot"><span>${t.bilhetes} bilhete(s)</span><b>Total ${brl(t.valor)}</b></div>
 ${valid?'':`<div class="pay"><div id="qr"></div><div><div class="hint">Valor a pagar</div><div class="big">${brl(t.valor)}</div>
 ${pc?`<div class="hint">Pix Copia e Cola</div><div class="code" id="pc">${esc(pc)}</div><button class="btn" id="cpPix" style="width:100%">Copiar código Pix</button>`:`<p class="hint">${DEMO?'Modo demonstração: cadastre sua chave Pix no Admin para gerar o QR Code.':'O organizador ainda não cadastrou a chave Pix.'}</p>`}
-<p class="hint">Depois de pagar, mande o comprovante do Pix. Sua aposta entra no ranking assim que o organizador confirmar.</p></div></div>`}
-<div class="tact"><button class="btn y" id="svRc">Salvar comprovante</button>${valid?'':'<button class="btn" id="sendC">Enviar Pix no WhatsApp</button>'}<button class="btn o" id="cpNum">Copiar número</button><button class="btn o" id="shTk">Compartilhar</button><button class="btn o" id="cpTk">Copiar palpites</button></div></div>`;
+<ol class="steps2"><li><b>Pague o Pix</b> pelo QR Code ou Copia e Cola.</li><li><b>Envie o comprovante</b> no WhatsApp ${esc(fmtTel(st.cfg.whats))} pelo botão abaixo.</li><li><b>Pronto!</b> Quando o organizador confirmar, sua aposta aparece como <b>Validado</b> e entra no ranking.</li></ol>
+${st.cfg.whats?`<button class="btn zap" id="sendC" style="width:100%">Enviar comprovante no WhatsApp</button>`:''}</div></div>`}
+<div class="tact"><button class="btn y" id="svRc">Salvar comprovante</button><button class="btn o" id="cpNum">Copiar número</button><button class="btn o" id="shTk">Compartilhar</button><button class="btn o" id="cpTk">Copiar palpites</button></div></div>`;
   if(pc&&window.QRCode){try{new QRCode($('qr'),{text:pc,width:360,height:360,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}else $('qr')?.remove();
   const link=location.href.split('#')[0]+'#b-'+t.id;
   const txt=`*BOLÃO DOS AMIGOS*\nComprovante de aposta Nº ${fmtId(t.id)}\nRodada ${t.rodada} · ${t.nome} · ${brl(t.valor)}\n\n`+j.map((g,i)=>`${g.casa} x ${g.fora}: ${(t.palpites[i]||[]).map(o=>LAB[o]).join('/')}`).join('\n');
   $('shTk').onclick=()=>wa('',txt+'\n\nAcompanhe: '+link);
-  if($('sendC'))$('sendC').onclick=()=>wa(st.cfg.whats,txt+'\n\nSegue o comprovante do Pix 👇');
+  if($('sendC'))$('sendC').onclick=()=>wa(st.cfg.whats,`Olá! Fiz o Pix da minha aposta no *Bolão dos Amigos*.\n\n*Aposta Nº ${fmtId(t.id)}*\nNome: ${t.nome}\nValor: ${brl(t.valor)}\n\nSegue o comprovante 👇`);
   $('cpNum').onclick=async e=>{try{await navigator.clipboard.writeText(t.id);e.target.textContent='Número copiado!'}catch(x){e.target.textContent=fmtId(t.id)}};
   if($('cpPix'))$('cpPix').onclick=async e=>{try{await navigator.clipboard.writeText(pc);e.target.textContent='Copiado! Agora cole no app do banco'}catch(x){const g=document.createRange();g.selectNodeContents($('pc'));getSelection().removeAllRanges();getSelection().addRange(g);e.target.textContent='Selecionado — toque em Copiar'}};
   $('cpTk').onclick=()=>{picks=t.palpites.map(p=>[...p]);location.hash='#jogar'};
@@ -658,7 +665,8 @@ function renderAdmin(){
     $('aStatus').value=st.rodada?.status||'aberta';
     renderAdminGames();
   }
-  $('vList').innerHTML=st.bilhetes.length?st.bilhetes.map(b=>`<div class="it"><div><b>${esc(b.nome)}</b><div class="s">Nº ${esc(fmtId(b.id))} · ${brl(b.valor)} · ${esc(st.contatos[b.id]||'')}</div></div><div class="row" style="flex:0 1 auto">${st.valid[b.id]?`<button class="btn o" data-un="${esc(b.id)}">Desfazer</button>`:`<button class="btn" data-ok="${esc(b.id)}">Validar</button>`}<button class="btn r" data-del="${esc(b.id)}">Excluir</button></div></div>`).join(''):'<div class="msg">Nenhum bilhete ainda.</div>';
+  $('vList').innerHTML=st.bilhetes.length?[...st.bilhetes].sort((a,b)=>(st.valid[a.id]?1:0)-(st.valid[b.id]?1:0)||String(b.criado).localeCompare(String(a.criado))).map(b=>{const ok=st.valid[b.id],tel=st.contatos[b.id]||'';return`<div class="it"><a href="#b-${esc(b.id)}" style="text-decoration:none;color:inherit;flex:1 1 180px"><b>${esc(b.nome)}</b> <span class="pill ${ok?'':'r'}">${ok?'Validado':'Pendente'}</span><div class="s">Nº ${esc(fmtId(b.id))} · ${brl(b.valor)} · ${esc(fmtTel(tel))}</div></a><div class="row" style="flex:0 1 auto">${ok?`<button class="btn zap" data-av="${esc(b.id)}">Avisar</button><button class="btn o" data-un="${esc(b.id)}">Desfazer</button>`:`<button class="btn" data-ok="${esc(b.id)}">Validar</button><button class="btn r" data-del="${esc(b.id)}">Excluir</button>`}</div></div>`}).join(''):'<div class="msg">Nenhum bilhete ainda.</div>';
+  {const tot=st.bilhetes.reduce((a,b)=>a+Number(b.valor||0),0),pg=st.bilhetes.filter(b=>st.valid[b.id]),tp=pg.reduce((a,b)=>a+Number(b.valor||0),0);$('vSum').innerHTML=`<div><b>${st.bilhetes.length}</b><span>bilhetes</span></div><div><b>${pg.length}</b><span>validados</span></div><div><b>${brl(tp)}</b><span>recebido</span></div><div><b>${brl(tot-tp)}</b><span>a receber</span></div>`}
 }
 $('loginF').addEventListener('submit',async e=>{e.preventDefault();$('lErr').textContent='';try{await api.login($('lEmail').value.trim(),$('lPass').value);$('lPass').value='';await refresh()}catch(x){$('lErr').textContent='E-mail ou senha incorretos.'}});
 $('aOut').addEventListener('click',async()=>{await api.logout();cfgFilled=false;render()});
@@ -690,6 +698,7 @@ $('cSave').addEventListener('click',async()=>{
 $('vList').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   try{
+    if(b.dataset.av){const t=st.bilhetes.find(x=>x.id===b.dataset.av);if(t)wa(st.contatos[t.id],`Olá, ${t.nome}! ✅ Seu pagamento foi confirmado.\n\nSua aposta *Nº ${fmtId(t.id)}* no *Bolão dos Amigos* está *VALIDADA* e já está no ranking.\n\nAcompanhe: ${location.href.split('#')[0]}#b-${t.id}\n\nBoa sorte! 🍀`);return}
     if(b.dataset.ok)await api.validate(b.dataset.ok,true);
     else if(b.dataset.un)await api.validate(b.dataset.un,false);
     else if(b.dataset.del){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar';return}await api.delTicket(b.dataset.del)}
