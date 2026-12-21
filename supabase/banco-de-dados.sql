@@ -80,3 +80,13 @@ create policy "admin rodadas"    on rodadas    for all    using (is_admin()) wit
 create policy "admin bilhetes"   on bilhetes   for delete using (is_admin());
 create policy "admin contatos"   on contatos   for select using (is_admin());
 create policy "admin validacoes" on validacoes for all    using (is_admin()) with check (is_admin());
+
+-- Permissões da API (o Supabase novo não libera tabelas sozinho; as regras acima continuam valendo)
+grant usage on schema public to anon, authenticated;
+grant select on config, rodadas, bilhetes, validacoes to anon, authenticated;
+grant insert on bilhetes, contatos to anon, authenticated;
+grant update on config to authenticated;
+grant select, insert, update, delete on rodadas, validacoes to authenticated;
+grant delete on bilhetes to authenticated;
+grant select on contatos to authenticated;
+grant execute on function is_admin() to anon, authenticated;
