@@ -540,7 +540,7 @@ function renderGames(){
   $('games').innerHTML=r.jogos.map((g,i)=>{
     const d=parseQ(g.quando),day=d?DIAS_L[d.getDay()]+', '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'):'';
     const hh=d?String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):esc(g.quando);
-    const head=day&&day!==lastDay?`<h3 class="day">${esc(day)}</h3>`:'';if(day)lastDay=day;
+    const head='';
     const lab={'1':'Casa','X':'Empate','2':'Fora'};
     const btn=o=>`<button class="opt${picks[i].includes(o)?' sel':''}${g.res===o?' ok':''}" data-g="${i}" data-o="${o}" aria-pressed="${picks[i].includes(o)}" aria-label="${lab[o]}: ${o==='1'?esc(g.casa):o==='2'?esc(g.fora):'empate'}" ${aberta?'':'disabled'}>${o}</button>`;
     return head+`<div class="game${picks[i].length?' done':''}" id="g${i}"><div class="meta"><span class="n">${i+1}</span><span class="lg">${esc(g.liga||'')}</span><span class="hr">${d?DIAS[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' · ':''}${hh}</span></div>
