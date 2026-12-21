@@ -682,7 +682,7 @@ $('aGames').addEventListener('click',async e=>{
 });
 $('aAdd').addEventListener('click',()=>{aDirty=true;aJogos.push({casa:'',fora:'',quando:'',liga:'',res:''});renderAdminGames()});
 $('aDel').addEventListener('click',()=>{if(aJogos.length>1){aDirty=true;aJogos.pop();renderAdminGames()}});
-const newId=()=>String(Math.floor(1000+Math.random()*9000))+'ABCDEFGHJK'[Math.floor(Math.random()*10)];
+const newId=()=>{const m=String(st.rodada?.id||st.cfg.rodada||'').match(/^R(\d+)$/);return 'R'+String((m?+m[1]:0)+1).padStart(2,'0')};
 $('aSave').addEventListener('click',async()=>{
   if(aJogos.some(g=>!g.casa.trim()||!g.fora.trim())){$('aMsg').textContent='Preencha casa e visitante de todos os jogos.';return}
   const id=st.rodada?.id||newId();
