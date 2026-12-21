@@ -429,10 +429,10 @@ if(DEMO){
   };
 }
 async function refresh(){
-  try{const d=await api.load();st={...st,...d,cfg:{...st.cfg,...d.cfg}};if(st.rodada?.id!==lastRod){lastRod=st.rodada?.id;picks=blank()}render()}
+  try{const d=await api.load();loaded=true;st={...st,...d,cfg:{...st.cfg,...d.cfg}};if(st.rodada?.id!==lastRod){lastRod=st.rodada?.id;picks=blank()}render()}
   catch(e){console.error(e);$('hStatus').textContent='Sem conexão com o bolão'}
 }
-let lastRod=null;
+let lastRod=null,loaded=false;
 
 /* ================= utilidades ================= */
 const fechaEm=jogos=>{const ds=(jogos||[]).map(g=>parseQ(g.quando)).filter(Boolean).sort((a,b)=>a-b);return ds[0]?ds[0].toISOString():null};
@@ -498,7 +498,7 @@ function render(){
   // jogar
   const jm=$('jMsg');
   $('rTitle').textContent=r?'Rodada '+r.id:'Rodada';
-  if(!r||!r.jogos?.length){jm.textContent='Nenhuma rodada aberta agora. Volte mais tarde!';jm.classList.remove('hide');$('games').innerHTML='';$('jForm').classList.add('hide')}
+  if(!r||!r.jogos?.length){jm.textContent=loaded?'Nenhuma rodada aberta agora. Volte mais tarde!':'Carregando a rodada…';jm.classList.remove('hide');$('games').innerHTML='';$('jForm').classList.add('hide');$('progBox').classList.add('hide')}
   else{
     jm.classList.toggle('hide',aberta);jm.textContent=r.status==='aberta'?'Palpites encerrados — o primeiro jogo já começou. Acompanhe o ranking.':r.status==='fechada'?'Palpites encerrados — a bola já está rolando. Acompanhe o ranking.':'Rodada encerrada. Confira o ranking final.';
     $('jForm').classList.toggle('hide',!aberta);$('progBox').classList.toggle('hide',!aberta);
