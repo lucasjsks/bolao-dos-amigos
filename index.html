@@ -7,7 +7,7 @@
 <title>Bolão dos Amigos</title>
 <link rel="icon" href="img/icone.png">
 <link rel="apple-touch-icon" href="img/icone.png">
-<meta name="description" content="Bolão de futebol entre amigos. Marque seus palpites, pague no Pix e acompanhe o ranking.">
+<meta name="description" content="Bolão de futebol entre amigos. Marque seus palpites, pague no Pix e acompanhe sua aposta.">
 <meta property="og:title" content="Bolão dos Amigos — Prêmio de R$ 500">
 <meta property="og:description" content="Marque seus palpites nos 10 jogos, pague no Pix e acompanhe sua aposta.">
 <meta property="og:image" content="img/logo-preto.png">
@@ -72,7 +72,7 @@ a{color:inherit}
 <header class="top"><div class="wrap">
 <a class="logo" href="#inicio"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#0d1512" stroke-width="2.5"/><path d="M20 11l7 5-3 8h-8l-3-8z" fill="#0d1512"/><path d="M20 11V3M27 16l8-3M24 24l5 7M16 24l-5 7M13 16l-8-3" stroke="#0d1512" stroke-width="2"/></svg>Bolão dos <b>Amigos</b></a>
 <nav class="menu" id="menu">
-<a href="#inicio" data-v="inicio">Início</a><a href="#jogar" data-v="jogar">Jogar</a><a href="#ranking" data-v="ranking">Ranking</a><a href="#acompanhar" data-v="acompanhar">Acompanhar aposta</a>
+<a href="#inicio" data-v="inicio">Início</a><a href="#jogar" data-v="jogar">Jogar</a><a href="#acompanhar" data-v="acompanhar">Acompanhar aposta</a>
 </nav>
 </div></header>
 
@@ -159,17 +159,14 @@ a{color:inherit}
 <div class="steps">
 <div class="step"><i>1</i><div><b>Marque seus palpites</b><span>Casa, empate ou fora. Ficou na dúvida? Marque duplo ou triplo.</span></div></div>
 <div class="step"><i>2</i><div><b>Pague no Pix</b><span>QR Code ou Copia e Cola, e mande o comprovante no WhatsApp.</span></div></div>
-<div class="step"><i>3</i><div><b>Torça e confira</b><span>O ranking atualiza a cada resultado. Quem acertar mais leva.</span></div></div>
+<div class="step"><i>3</i><div><b>Torça e confira</b><span>Acompanhe seus acertos com o número da aposta. Quem acertar mais leva.</span></div></div>
 </div>
 </div>
 <div class="wrap sec">
 <div style="display:flex;justify-content:space-between;align-items:end;gap:10px"><h2>Jogos da rodada</h2><a href="#jogar" class="hint">Apostar →</a></div>
 <div class="games-strip" id="hGames"></div>
 </div>
-<div class="wrap sec" style="padding-bottom:40px">
-<div style="display:flex;justify-content:space-between;align-items:end;gap:10px"><h2>Líderes</h2><a href="#ranking" class="hint">Ranking completo →</a></div>
-<div class="mini" id="hTop"></div>
-</div>
+<div class="wrap sec" style="padding-bottom:40px"></div>
 </section>
 
 <style>
@@ -229,7 +226,7 @@ a{color:inherit}
 <div id="games"></div>
 <div id="jForm">
 <div class="form">
-<div><label for="fNome">Seu nome</label><input id="fNome" autocomplete="name" placeholder="Como quer aparecer no ranking"></div>
+<div><label for="fNome">Seu nome</label><input id="fNome" autocomplete="name" placeholder="Seu nome e sobrenome"></div>
 <div><label for="fWhats">WhatsApp com DDD</label><input id="fWhats" inputmode="tel" autocomplete="tel" placeholder="(86) 98888-7777"></div>
 </div>
 <p class="hint">Seu WhatsApp só fica visível para o organizador.</p>
@@ -255,7 +252,7 @@ a{color:inherit}
 .okb b{display:block;font-size:18px}.okb span{font-size:14px;color:#2f4a3a}.okb span b{display:inline;font-size:15px;color:var(--ink)}
 .ticket .th .tl{font-size:12px;font-weight:700;letter-spacing:1.5px;color:#bfc6c2}
 .tinfo{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:12px 18px 0;font-size:14px;color:#5b6b60}.tinfo b{color:#0b1a10;font-size:16px}
-.tst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 18px 14px}
+.tst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 18px 14px}
 .tst div{background:#f3f5f4;border-radius:12px;padding:10px;text-align:center}.tst b{display:block;font:400 26px Anton,sans-serif}.tst span{font-size:12px;color:#5b6b60}
 .tgrid td.rs{width:28px;text-align:center;padding:7px 4px}.rs i{font-style:normal;font-weight:800;color:#c3cbc7}.rs .yes{color:#16a34a}.rs .no{color:#e0412f}
 .tgrid tr.m td{opacity:.45}.tgrid tr.h td:first-child{box-shadow:inset 4px 0 #16a34a}
@@ -282,6 +279,7 @@ a{color:inherit}
 .pos{font:400 18px Anton;color:var(--mut);width:28px;flex:none}
 </style>
 <section id="v-ranking" class="hide"><div class="wrap page">
+<p class="hint" style="margin:0 0 6px"><a href="#admin" style="color:var(--ink);font-weight:700">← Voltar ao Admin</a> · visível só para o organizador</p>
 <div class="ph"><h2>Ranking</h2><span class="pill" id="rkInfo">0 de 10 resultados</span></div>
 <div class="list" id="rkList"></div>
 <div class="row" style="margin-top:16px"><button class="btn y" id="rkShare">Compartilhar no WhatsApp</button></div>
@@ -350,6 +348,11 @@ a{color:inherit}
 <div class="hint" id="aMsg" style="margin-top:8px"></div>
 </div>
 <div class="adm">
+<h3>Ranking</h3>
+<p class="hint" style="margin-top:0">Só você vê. Mostra quem está na frente e o vencedor quando todos os resultados forem lançados.</p>
+<a class="btn" href="#ranking" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:100%">Ver ranking</a>
+</div>
+<div class="adm">
 <h3>Validar pagamentos</h3>
 <p class="hint" style="margin-top:0">Quando chegar o comprovante no WhatsApp, confira no banco e toque em <b>Validar</b>. Depois toque em <b>Avisar</b> para mandar a confirmação para a pessoa. Toque no nome para ver os palpites.</p>
 <div class="vsum" id="vSum"></div>
@@ -367,7 +370,7 @@ a{color:inherit}
 <nav class="tabbar" id="tabbar">
 <a href="#inicio" data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/></svg>Início</a>
 <a href="#jogar" data-v="jogar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>Jogar</a>
-<a href="#ranking" data-v="ranking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21V11M16 21V7M12 21V3"/></svg>Ranking</a>
+
 <a href="#acompanhar" data-v="acompanhar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Acompanhar</a>
 </nav>
 
@@ -477,6 +480,7 @@ function route(){
   let v=(location.hash||'#inicio').slice(1);
   if(v.startsWith('b-')){curTk=v.slice(2);v='bilhete'}
   if(v==='meus')v='acompanhar';
+  if(v==='ranking'&&!isAdmin)v='inicio';
   if(!['inicio','jogar','bilhete','ranking','acompanhar','admin'].includes(v))v='inicio';
   view=v;
   for(const s of['inicio','jogar','bilhete','ranking','acompanhar','admin'])$('v-'+s).classList.toggle('hide',s!==v);
@@ -500,13 +504,12 @@ function render(){
   const rk=vb.map(b=>({...b,...hits(b)})).sort((a,b)=>b.h-a.h||String(a.criado).localeCompare(String(b.criado)));
   const nres=r?.jogos?.filter(g=>g.res).length||0;
   const rowRk=(b,i)=>`<a class="it${nres&&i===0?' p1':''}" href="#b-${esc(b.id)}"><div style="display:flex;gap:10px;align-items:center"><span class="pos">${i+1}º</span><div><b>${esc(b.nome)}</b><div class="s">Nº ${esc(fmtId(b.id))} · ${b.bilhetes} bilhete(s)</div></div></div><span class="n">${b.h}</span></a>`;
-  $('hTop').innerHTML=rk.length?rk.slice(0,3).map(rowRk).join(''):'<div class="msg">Ainda sem bilhetes validados. Seja o primeiro!</div>';
   // jogar
   const jm=$('jMsg');
   $('rTitle').textContent=r?'Rodada '+r.id:'Rodada';
   if(!r||!r.jogos?.length){jm.textContent=loaded?'Nenhuma rodada aberta agora. Volte mais tarde!':'Carregando a rodada…';jm.classList.remove('hide');$('games').innerHTML='';$('jForm').classList.add('hide');$('progBox').classList.add('hide')}
   else{
-    jm.classList.toggle('hide',aberta);jm.textContent=r.status==='aberta'?'Palpites encerrados — o primeiro jogo já começou. Acompanhe o ranking.':r.status==='fechada'?'Palpites encerrados — a bola já está rolando. Acompanhe o ranking.':'Rodada encerrada. Confira o ranking final.';
+    jm.classList.toggle('hide',aberta);jm.textContent=r.status==='aberta'?'Palpites encerrados — o primeiro jogo já começou. Acompanhe sua aposta pelo número.':r.status==='fechada'?'Palpites encerrados — a bola já está rolando. Acompanhe sua aposta pelo número.':'Rodada encerrada. Confira sua aposta pelo número.';
     $('jForm').classList.toggle('hide',!aberta);$('progBox').classList.toggle('hide',!aberta);
     if(!document.activeElement?.closest?.('#games'))renderGames();
   }
@@ -592,12 +595,12 @@ function drawTicket({t,rodada,valid}){
   box.innerHTML=`${novo?`<div class="okb"><div class="ck">✓</div><div><b>Aposta registrada!</b><span>Guarde o número <b>${esc(fmtId(t.id))}</b> para acompanhar seu jogo.</span></div></div>`:''}
 <div class="ticket"><div class="th"><div><div class="tl">COMPROVANTE DE APOSTA</div><h3>Nº ${esc(fmtId(t.id))}</h3></div><span class="pill ${valid?'':'r'}">${valid?'VALIDADO':'AGUARDANDO PAGAMENTO'}</span></div>
 <div class="tinfo"><span><b>${esc(t.nome)}</b></span><span>Rodada ${esc(t.rodada)}${t.criado?' · '+esc(fmtDT(t.criado)):''}</span></div>
-<div class="tst"><div><b>${valid?h:'—'}</b><span>acertos</span></div><div><b>${r}/${j.length}</b><span>jogos finalizados</span></div><div><b>${pos}</b><span>posição</span></div></div>
+<div class="tst"><div><b>${valid?h:'—'}</b><span>acertos</span></div><div><b>${r}/${j.length}</b><span>jogos finalizados</span></div></div>
 <table class="tgrid">${j.map((g,i)=>{const p=t.palpites[i]||[],d=o=>p.includes(o)?'<span class="dot"></span>':'';const cls=g.res?(p.includes(g.res)?'h':'m'):'';return`<tr class="${cls}"><td class="m">${d('1')}</td><td><span class="tn">${crest(g.casa,g.ec,'sm')}${esc(g.casa)}</span></td><td class="m">${d('X')}</td><td class="a"><span class="tn r">${esc(g.fora)}${crest(g.fora,g.ef,'sm')}</span></td><td class="m">${d('2')}</td></tr>`}).join('')}</table>
 <div class="tfoot"><span>${t.bilhetes} bilhete(s)</span><b>Total ${brl(t.valor)}</b></div>
 ${valid?'':`<div class="pay"><div id="qr"></div><div><div class="hint">Valor a pagar</div><div class="big">${brl(t.valor)}</div>
 ${pc?`<div class="hint">Pix Copia e Cola</div><div class="code" id="pc">${esc(pc)}</div><button class="btn" id="cpPix" style="width:100%">Copiar código Pix</button>`:`<p class="hint">${DEMO?'Modo demonstração: cadastre sua chave Pix no Admin para gerar o QR Code.':'O organizador ainda não cadastrou a chave Pix.'}</p>`}
-<ol class="steps2"><li><b>Pague o Pix</b> pelo QR Code ou Copia e Cola.</li><li><b>Envie o comprovante</b> no WhatsApp ${esc(fmtTel(st.cfg.whats))} pelo botão abaixo.</li><li><b>Pronto!</b> Quando o organizador confirmar, sua aposta aparece como <b>Validado</b> e entra no ranking.</li></ol>
+<ol class="steps2"><li><b>Pague o Pix</b> pelo QR Code ou Copia e Cola.</li><li><b>Envie o comprovante</b> no WhatsApp ${esc(fmtTel(st.cfg.whats))} pelo botão abaixo.</li><li><b>Pronto!</b> Quando o organizador confirmar, sua aposta aparece como <b>Validado</b>.</li></ol>
 ${st.cfg.whats?`<button class="btn zap" id="sendC" style="width:100%">Enviar comprovante no WhatsApp</button>`:''}</div></div>`}
 <div class="tact"><button class="btn y" id="svRc">Salvar comprovante</button><button class="btn o" id="cpNum">Copiar número</button><button class="btn o" id="shTk">Compartilhar</button><button class="btn o" id="cpTk">Copiar palpites</button></div></div>`;
   if(pc&&window.QRCode){try{new QRCode($('qr'),{text:pc,width:360,height:360,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}else $('qr')?.remove();
@@ -698,7 +701,7 @@ $('cSave').addEventListener('click',async()=>{
 $('vList').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   try{
-    if(b.dataset.av){const t=st.bilhetes.find(x=>x.id===b.dataset.av);if(t)wa(st.contatos[t.id],`Olá, ${t.nome}! ✅ Seu pagamento foi confirmado.\n\nSua aposta *Nº ${fmtId(t.id)}* no *Bolão dos Amigos* está *VALIDADA* e já está no ranking.\n\nAcompanhe: ${location.href.split('#')[0]}#b-${t.id}\n\nBoa sorte! 🍀`);return}
+    if(b.dataset.av){const t=st.bilhetes.find(x=>x.id===b.dataset.av);if(t)wa(st.contatos[t.id],`Olá, ${t.nome}! ✅ Seu pagamento foi confirmado.\n\nSua aposta *Nº ${fmtId(t.id)}* no *Bolão dos Amigos* está *VALIDADA*.\n\nAcompanhe: ${location.href.split('#')[0]}#b-${t.id}\n\nBoa sorte! 🍀`);return}
     if(b.dataset.ok)await api.validate(b.dataset.ok,true);
     else if(b.dataset.un)await api.validate(b.dataset.un,false);
     else if(b.dataset.del){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar';return}await api.delTicket(b.dataset.del)}
