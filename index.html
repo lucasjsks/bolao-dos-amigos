@@ -108,7 +108,7 @@ a{color:inherit}
 .ball{position:absolute;right:-30px;top:40px;width:min(40vw,300px);opacity:.9;animation:spin 30s linear infinite;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:640px){.ball{width:140px;right:-55px;top:16px;opacity:.12}}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:30px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:30px;max-width:520px}
 .stat{background:#fff;border:1px solid var(--line);box-shadow:0 2px 12px #0000000a;border-radius:16px;padding:14px}
 .stat b{display:block;font:400 clamp(26px,6vw,36px) Anton;line-height:1.1}
 .stat span{font-size:13px;color:var(--mut)}
@@ -133,7 +133,6 @@ a{color:inherit}
 <div class="cta"><a class="a1" href="#jogar">Fazer meu bilhete</a><a class="a2" href="#acompanhar">Acompanhar aposta</a></div>
 <div class="stats">
 <div class="stat"><b id="sRod">—</b><span>rodada</span></div>
-<div class="stat"><b id="sBil">0</b><span>bilhetes validados</span></div>
 <div class="stat"><b id="sFecha">—</b><span id="sFechaL">fecha em</span></div>
 </div>
 </div>
@@ -427,7 +426,6 @@ if(DEMO){
           chk(await sb.from('contatos').select('*').in('id',ids)).forEach(c=>contatos[c.id]=c.whats)}
         nValid=Object.keys(valid).length;
       }else{
-        try{if(cfg.rodada)nValid=chk(await sb.rpc('contar_validados',{p_rodada:cfg.rodada}))||0}catch(e){console.warn(e)}
         const ids=mine.filter(x=>/^\d{8}$/.test(x)).slice(-50);
         if(ids.length)try{(chk(await sb.rpc('buscar_bilhetes',{p_ids:ids}))||[]).forEach(({valid:v,...b})=>{if(b.rodada===cfg.rodada){bilhetes.push(b);if(v)valid[b.id]=1}});}catch(e){console.warn(e)}
       }
@@ -506,7 +504,7 @@ function render(){
   $('hN').textContent=NJ();$('hValor').textContent=Number(c.valor).toLocaleString('pt-BR');
   $('hLive').classList.toggle('off',!aberta);
   $('hStatus').textContent=!r?(loaded?'Nenhuma rodada no momento':'Carregando…'):aberta?'Palpites abertos · Rodada '+r.id:r.status!=='encerrada'?'Bola rolando · palpites fechados':'Rodada encerrada';
-  $('sRod').textContent=r?.id||'—';$('sBil').textContent=st.nValid||0;
+  $('sRod').textContent=r?.id||'—';
   tick();
   $('hGames').innerHTML=r?.jogos?.length?r.jogos.map(g=>`<div class="gs"><div class="q">${esc(g.liga||'')}</div><div class="vs">${crest(g.casa,g.ec,'lg')}<span>x</span>${crest(g.fora,g.ef,'lg')}</div><b>${esc(g.casa)}</b><b>${esc(g.fora)}</b><div class="q when">${esc(fmtQ(g.quando))}</div>${g.res?`<div class="q">Resultado: <em>${g.res==='1'?'Casa':g.res==='X'?'Empate':'Fora'}</em></div>`:''}</div>`).join(''):`<div class="msg" style="flex:1">${loaded?'Os jogos aparecem aqui quando a rodada abrir.':'Carregando os jogos…'}</div>`;
   const rk=vb.map(b=>({...b,...hits(b)})).sort((a,b)=>b.h-a.h||String(a.criado).localeCompare(String(b.criado)));
