@@ -108,6 +108,15 @@ a{color:inherit}
 .ball{position:absolute;right:-30px;top:40px;width:min(40vw,300px);opacity:.9;animation:spin 30s linear infinite;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:640px){.ball{width:140px;right:-55px;top:16px;opacity:.12}}
+.cd{margin-top:26px;max-width:560px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px 18px 18px;box-shadow:0 6px 24px #0000000d}
+.cdh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.cdh b{font:800 15px Barlow,sans-serif;letter-spacing:1px;text-transform:uppercase}
+.cdh span{font-size:14px;color:var(--mut);font-weight:500}
+.cdg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cdg div{background:var(--ink);color:#fff;border-radius:14px;padding:10px 4px 8px;text-align:center}
+.cdg b{display:block;font:400 clamp(30px,9vw,44px)/1 Anton,sans-serif;font-variant-numeric:tabular-nums;color:var(--y)}
+.cdg span{font-size:12px;color:#c9d1cc;text-transform:uppercase;letter-spacing:1px}
+.cd.off .cdg b{color:#9aa59f}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:30px;max-width:520px}
 .stat{background:#fff;border:1px solid var(--line);box-shadow:0 2px 12px #0000000a;border-radius:16px;padding:14px}
 .stat b{display:block;font:400 clamp(26px,6vw,36px) Anton;line-height:1.1}
@@ -131,9 +140,9 @@ a{color:inherit}
 </div>
 <p class="tag">Bilhete a partir de <b>R$ <span id="hValor">10</span></b> no Pix. Marque os <span id="hN">10</span> jogos e dispute com a galera.</p>
 <div class="cta"><a class="a1" href="#jogar">Fazer meu bilhete</a><a class="a2" href="#acompanhar">Acompanhar aposta</a></div>
-<div class="stats">
-<div class="stat"><b id="sRod">—</b><span>rodada</span></div>
-<div class="stat"><b id="sFecha">—</b><span id="sFechaL">fecha em</span></div>
+<div class="cd" id="cdBox">
+<div class="cdh"><b id="cdT">Palpites fecham em</b><span id="cdS"></span></div>
+<div class="cdg"><div><b id="cdD">--</b><span>dias</span></div><div><b id="cdH">--</b><span>horas</span></div><div><b id="cdM">--</b><span>min</span></div><div><b id="cdX">--</b><span>seg</span></div></div>
 </div>
 </div>
 </div>
@@ -342,6 +351,7 @@ a{color:inherit}
 <p class="hint" style="margin-top:0">Data no formato 26/12 09:30. Os escudos dos times mais conhecidos aparecem sozinhos pelo nome; para outro time, toque em "Escudo" e escolha a imagem.</p>
 <div class="row" style="margin-bottom:12px"><button class="btn o" id="aAdd">+ Adicionar jogo</button><button class="btn o" id="aDel">− Remover último</button></div>
 <div id="aGames"></div>
+<div style="margin-bottom:12px"><label for="aFecha" style="font-weight:700;font-size:14px;display:block;margin-bottom:6px">Palpites fecham em</label><input id="aFecha" type="datetime-local"><div class="hint">Vazio = fecha no horário do 1º jogo.</div></div>
 <div class="row">
 <button class="btn" id="aSave">Salvar jogos</button>
 <select id="aStatus" aria-label="Situação da rodada"><option value="aberta">Aberta para palpites</option><option value="fechada">Fechada</option><option value="encerrada">Encerrada</option></select>
@@ -394,7 +404,7 @@ let isAdmin=false;
 let api;
 if(DEMO){
   const mem={cfg:{valor:10,premio:500,pix:'',nome:'',cidade:'',whats:'',rodada:'R01'},
-    rod:{'R01':{id:'R01',status:'aberta',fecha_em:'2026-12-26T12:30:00.000Z',jogos:[
+    rod:{'R01':{id:'R01',status:'aberta',fecha_em:'2026-12-26T03:00:00.000Z',jogos:[
       ['Aston Villa','Leeds','26/12 09:30','Premier League'],['Ipswich','Brentford','26/12 12:00','Premier League'],['Fulham','Brighton','26/12 12:00','Premier League'],['Tottenham','Bournemouth','26/12 12:00','Premier League'],['Hull','Liverpool','26/12 14:30','Premier League'],
       ['Newcastle','Manchester City','26/12 17:00','Premier League'],['Coventry','Chelsea','27/12 11:00','Premier League'],['Santa Clara','Estrela da Amadora','27/12 12:30','Liga Portugal'],['Manchester Utd','Nottingham','27/12 13:30','Premier League'],['Crystal Palace','Arsenal','27/12 16:00','Premier League']
     ].map(([casa,fora,quando,liga])=>({casa,fora,quando,liga,res:''}))}},
@@ -450,6 +460,7 @@ let lastRod=null,loaded=false;
 
 /* ================= utilidades ================= */
 const fechaEm=jogos=>{const ds=(jogos||[]).map(g=>parseQ(g.quando)).filter(Boolean).sort((a,b)=>a-b);return ds[0]?ds[0].toISOString():null};
+const fechaAdmin=()=>{const v=$('aFecha')?.value;const d=v?new Date(v):null;return d&&!isNaN(d)?d.toISOString():fechaEm(aJogos)};
 const estaAberta=r=>!!r&&r.status==='aberta'&&!(r.fecha_em&&Date.now()>=Date.parse(r.fecha_em));
 const NJ=()=>st.rodada?.jogos?.length||N;
 const slug=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -504,7 +515,7 @@ function render(){
   $('hN').textContent=NJ();$('hValor').textContent=Number(c.valor).toLocaleString('pt-BR');
   $('hLive').classList.toggle('off',!aberta);
   $('hStatus').textContent=!r?(loaded?'Nenhuma rodada no momento':'Carregando…'):aberta?'Palpites abertos · Rodada '+r.id:r.status!=='encerrada'?'Bola rolando · palpites fechados':'Rodada encerrada';
-  $('sRod').textContent=r?.id||'—';
+  
   tick();
   $('hGames').innerHTML=r?.jogos?.length?r.jogos.map(g=>`<div class="gs"><div class="q">${esc(g.liga||'')}</div><div class="vs">${crest(g.casa,g.ec,'lg')}<span>x</span>${crest(g.fora,g.ef,'lg')}</div><b>${esc(g.casa)}</b><b>${esc(g.fora)}</b><div class="q when">${esc(fmtQ(g.quando))}</div>${g.res?`<div class="q">Resultado: <em>${g.res==='1'?'Casa':g.res==='X'?'Empate':'Fora'}</em></div>`:''}</div>`).join(''):`<div class="msg" style="flex:1">${loaded?'Os jogos aparecem aqui quando a rodada abrir.':'Carregando os jogos…'}</div>`;
   const rk=vb.map(b=>({...b,...hits(b)})).sort((a,b)=>b.h-a.h||String(a.criado).localeCompare(String(b.criado)));
@@ -515,7 +526,7 @@ function render(){
   $('rTitle').textContent=r?'Rodada '+r.id:'Rodada';
   if(!r||!r.jogos?.length){jm.textContent=loaded?'Nenhuma rodada aberta agora. Volte mais tarde!':'Carregando a rodada…';jm.classList.remove('hide');$('games').innerHTML='';$('jForm').classList.add('hide');$('progBox').classList.add('hide')}
   else{
-    jm.classList.toggle('hide',aberta);jm.textContent=r.status==='aberta'?'Palpites encerrados — o primeiro jogo já começou. Acompanhe sua aposta pelo número.':r.status==='fechada'?'Palpites encerrados — a bola já está rolando. Acompanhe sua aposta pelo número.':'Rodada encerrada. Confira sua aposta pelo número.';
+    jm.classList.toggle('hide',aberta);jm.textContent=r.status==='aberta'?'Palpites encerrados para esta rodada. Acompanhe sua aposta pelo número.':r.status==='fechada'?'Palpites encerrados — a bola já está rolando. Acompanhe sua aposta pelo número.':'Rodada encerrada. Confira sua aposta pelo número.';
     $('jForm').classList.toggle('hide',!aberta);$('progBox').classList.toggle('hide',!aberta);
     if(!document.activeElement?.closest?.('#games'))renderGames();
   }
@@ -544,14 +555,19 @@ function renderGames(){
     return head+`<div class="game${picks[i].length?' done':''}" id="g${i}"><div class="meta"><span class="n">${i+1}</span><span class="lg">${esc(g.liga||'')}</span><span class="hr">${d?DIAS[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' · ':''}${hh}</span></div>
 <div class="line"><div class="tm h"><span>${esc(g.casa)}</span>${crest(g.casa,g.ec)}</div><div class="opts">${OPTS.map(btn).join('')}</div><div class="tm a">${crest(g.fora,g.ef)}<span>${esc(g.fora)}</span></div></div></div>`}).join('');
 }
+const DIAS_X=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const fechaRodada=r=>r?.fecha_em?new Date(r.fecha_em):(()=>{const ds=(r?.jogos||[]).map(g=>parseQ(g.quando)).filter(Boolean).sort((a,b)=>a-b);return ds[0]||null})();
+const fmtFecha=d=>{const p=n=>String(n).padStart(2,'0');let dd=new Date(d);const meia=dd.getHours()===0&&dd.getMinutes()===0;if(meia)dd=new Date(dd-1);return `${DIAS_X[dd.getDay()]}, ${p(dd.getDate())}/${p(dd.getMonth()+1)} ${meia?'à meia-noite':'às '+p(dd.getHours())+':'+p(dd.getMinutes())}`};
 function tick(){
-  const r=st.rodada;const ds=(r?.jogos||[]).map(g=>parseQ(g.quando)).filter(Boolean).sort((a,b)=>a-b);
-  const first=ds[0];let t='—',l='fecha em';
-  if(r?.status==='aberta'&&first){if(!estaAberta(r)){t='Fechado';l='palpites encerrados'}else{const ms=first-new Date();if(ms>0){const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;t=d?`${d}d ${h}h`:h?`${h}h ${String(m).padStart(2,'0')}m`:`${m} min`}else{t='Já!';l='1º jogo começou'}}}
-  else if(r&&r.status!=='aberta'){t=(r.jogos||[]).filter(g=>g.res).length+'/'+NJ();l='resultados'}
-  $('sFecha').textContent=t;$('sFechaL').textContent=l;
+  const r=st.rodada,f=fechaRodada(r),box=$('cdBox'),p=n=>String(n).padStart(2,'0');
+  const set=(d,h,m,x)=>{$('cdD').textContent=d;$('cdH').textContent=h;$('cdM').textContent=m;$('cdX').textContent=x};
+  box.classList.toggle('hide',!r);if(!r)return;
+  const ms=f?f-Date.now():0;
+  if(r.status==='aberta'&&f&&ms>0){box.classList.remove('off');$('cdT').textContent='Palpites fecham em';$('cdS').textContent=fmtFecha(f);
+    set(p(Math.floor(ms/864e5)),p(Math.floor(ms/36e5)%24),p(Math.floor(ms/6e4)%60),p(Math.floor(ms/1e3)%60))}
+  else{box.classList.add('off');$('cdT').textContent='Palpites encerrados';$('cdS').textContent=f?'fechou '+fmtFecha(f):'';set('00','00','00','00')}
 }
-setInterval(tick,30000);
+setInterval(tick,1000);
 {const cf=$('conf'),cols=['#ffd23f','#fff3b0','#ffffff','#e09b00'];for(let i=0;i<14;i++){const e=document.createElement('i');e.style.left=(i*7+Math.random()*5)+'%';e.style.background=cols[i%4];e.style.animationDelay=(-Math.random()*6)+'s';e.style.animationDuration=(5+Math.random()*4)+'s';cf.append(e)}}
 
 /* ================= jogar ================= */
@@ -672,6 +688,7 @@ function renderAdmin(){
     $('aTitle').textContent=st.rodada?'Jogos da rodada '+st.rodada.id:'Primeira rodada';
     aJogos=(st.rodada?.jogos||[]).map(g=>({...g}));if(!aJogos.length)while(aJogos.length<N)aJogos.push({casa:'',fora:'',quando:'',liga:'',res:''});
     $('aStatus').value=st.rodada?.status||'aberta';
+    {const f=st.rodada?.fecha_em?new Date(st.rodada.fecha_em):null,p=n=>String(n).padStart(2,'0');$('aFecha').value=f?`${f.getFullYear()}-${p(f.getMonth()+1)}-${p(f.getDate())}T${p(f.getHours())}:${p(f.getMinutes())}`:''}
     renderAdminGames();
   }
   $('vList').innerHTML=st.bilhetes.length?[...st.bilhetes].sort((a,b)=>(st.valid[a.id]?1:0)-(st.valid[b.id]?1:0)||String(b.criado).localeCompare(String(a.criado))).map(b=>{const ok=st.valid[b.id],tel=st.contatos[b.id]||'';return`<div class="it"><a href="#b-${esc(b.id)}" style="text-decoration:none;color:inherit;flex:1 1 180px"><b>${esc(b.nome)}</b> <span class="pill ${ok?'':'r'}">${ok?'Validado':'Pendente'}</span><div class="s">Nº ${esc(fmtId(b.id))} · ${brl(b.valor)} · ${esc(fmtTel(tel))}</div></a><div class="row" style="flex:0 1 auto">${ok?`<button class="btn zap" data-av="${esc(b.id)}">Avisar</button><button class="btn o" data-un="${esc(b.id)}">Desfazer</button>`:`<button class="btn" data-ok="${esc(b.id)}">Validar</button><button class="btn r" data-del="${esc(b.id)}">Excluir</button>`}</div></div>`}).join(''):'<div class="msg">Nenhum bilhete ainda.</div>';
@@ -684,7 +701,7 @@ $('aGames').addEventListener('change',e=>{const t=e.target;if(!t.dataset.e||!t.f
 $('aGames').addEventListener('click',async e=>{
   const b=e.target.closest('[data-r]');if(!b)return;const g=aJogos[+b.dataset.i];g.res=g.res===b.dataset.r?'':b.dataset.r;
   b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x.dataset.r===g.res));
-  if(st.rodada){try{await api.saveRodada({...st.rodada,jogos:aJogos,fecha_em:fechaEm(aJogos)});aDirty=false;b.blur();await refresh()}catch(x){$('aMsg').textContent='Não salvou o resultado.'}}
+  if(st.rodada){try{await api.saveRodada({...st.rodada,jogos:aJogos});aDirty=false;b.blur();await refresh()}catch(x){$('aMsg').textContent='Não salvou o resultado.'}}
 });
 $('aAdd').addEventListener('click',()=>{aDirty=true;aJogos.push({casa:'',fora:'',quando:'',liga:'',res:''});renderAdminGames()});
 $('aDel').addEventListener('click',()=>{if(aJogos.length>1){aDirty=true;aJogos.pop();renderAdminGames()}});
@@ -692,8 +709,9 @@ const newId=()=>{const m=String(st.rodada?.id||st.cfg.rodada||'').match(/^R(\d+)
 $('aSave').addEventListener('click',async()=>{
   if(aJogos.some(g=>!g.casa.trim()||!g.fora.trim())){$('aMsg').textContent='Preencha casa e visitante de todos os jogos.';return}
   const id=st.rodada?.id||newId();
-  try{await api.saveRodada({id,status:$('aStatus').value,jogos:aJogos,fecha_em:fechaEm(aJogos)});if(!st.rodada)await api.saveCfg({rodada:id});aDirty=false;document.activeElement?.blur();$('aMsg').textContent='Jogos salvos ✔';await refresh()}catch(x){$('aMsg').textContent='Não consegui salvar.'}
+  try{await api.saveRodada({id,status:$('aStatus').value,jogos:aJogos,fecha_em:fechaAdmin()});if(!st.rodada)await api.saveCfg({rodada:id});aDirty=false;document.activeElement?.blur();$('aMsg').textContent='Jogos salvos ✔';await refresh()}catch(x){$('aMsg').textContent='Não consegui salvar.'}
 });
+$('aFecha').addEventListener('input',()=>{aDirty=true});
 $('aStatus').addEventListener('change',async()=>{if(!st.rodada)return;try{await api.saveRodada({...st.rodada,status:$('aStatus').value});$('aMsg').textContent='Situação atualizada ✔';await refresh()}catch(x){$('aMsg').textContent='Não salvou.'}});
 $('aNew').addEventListener('click',async e=>{
   const b=e.currentTarget;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Toque de novo para confirmar';return}

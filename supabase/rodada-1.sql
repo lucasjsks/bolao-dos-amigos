@@ -1,8 +1,8 @@
 -- BOLÃO DOS AMIGOS — Rodada 1 (26 e 27/12)
 -- Rode no Supabase (SQL Editor) DEPOIS do banco-de-dados.sql.
--- A rodada já entra ABERTA e fecha sozinha sábado 26/12 às 09:30 (1º jogo).
+-- A rodada já entra ABERTA e fecha sozinha sexta 25/12 à meia-noite.
 
-insert into rodadas (id, status, fecha_em, jogos) values ('R01', 'aberta', '2026-12-26 09:30:00-03', '[
+insert into rodadas (id, status, fecha_em, jogos) values ('R01', 'aberta', '2026-12-26 00:00:00-03', '[
  {
   "casa": "Aston Villa",
   "fora": "Leeds",

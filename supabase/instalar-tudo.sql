@@ -181,7 +181,7 @@ grant execute on function bilhete_valido(text, jsonb, int, numeric), contato_per
 grant execute on function buscar_bilhete(text), buscar_bilhetes(text[]), contar_validados(text) to anon, authenticated;
 
 -- ===== Rodada 1 =====
-insert into rodadas (id, status, fecha_em, jogos) values ('R01', 'aberta', '2026-12-26 09:30:00-03', '[
+insert into rodadas (id, status, fecha_em, jogos) values ('R01', 'aberta', '2026-12-26 00:00:00-03', '[
  {
   "casa": "Aston Villa",
   "fora": "Leeds",
