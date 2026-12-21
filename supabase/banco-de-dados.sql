@@ -12,7 +12,7 @@ create table if not exists config (
   cidade  text default '',
   whats   text default '',
   valor   numeric default 10,
-  premio  numeric default 800,
+  premio  numeric default 500,
   rodada  text
 );
 insert into config (id) values (1) on conflict do nothing;

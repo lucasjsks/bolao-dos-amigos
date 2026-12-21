@@ -8,7 +8,7 @@
 <link rel="icon" href="img/icone.png">
 <link rel="apple-touch-icon" href="img/icone.png">
 <meta name="description" content="Bolão de futebol entre amigos. Marque seus palpites, pague no Pix e acompanhe o ranking.">
-<meta property="og:title" content="Bolão dos Amigos — Prêmio de R$ 800">
+<meta property="og:title" content="Bolão dos Amigos — Prêmio de R$ 500">
 <meta property="og:description" content="Marque seus palpites nos 10 jogos, pague no Pix e acompanhe sua aposta.">
 <meta property="og:image" content="img/logo-preto.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -126,7 +126,7 @@ a{color:inherit}
 <path d="M90 124h20l6 34H84z" fill="url(#gd)"/><rect x="62" y="156" width="76" height="16" rx="4" fill="url(#gd)"/><rect x="50" y="172" width="100" height="26" rx="6" fill="#2a2210" stroke="url(#gd)" stroke-width="4"/>
 <path d="M100 44l7 14 15 2-11 10 3 15-14-7-14 7 3-15-11-10 15-2z" fill="#fff8d6" opacity=".9"/><path d="M70 30c-2 26 2 52 18 70" stroke="#fff" stroke-opacity=".45" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
 <span class="lb">★ PRÊMIO DA RODADA</span>
-<div class="val"><small>R$</small><span id="hPremio">800</span><i>,00</i></div>
+<div class="val"><small>R$</small><span id="hPremio">500</span><i>,00</i></div>
 <p>Para quem fizer <b>mais pontos</b> nos <b id="hN2">10</b> jogos</p>
 </div>
 <p class="tag">Bilhete a partir de <b>R$ <span id="hValor">10</span></b> no Pix. Marque os <span id="hN">10</span> jogos e dispute com a galera.</p>
@@ -384,11 +384,11 @@ const N=10,OPTS=['1','X','2'];
 const S=window.BOLAO||{};const DEMO=!S.supabaseUrl||!S.supabaseKey||!window.supabase;
 
 /* ================= camada de dados ================= */
-let st={cfg:{valor:10,premio:800,pix:'',nome:'',cidade:'',whats:''},rodada:null,bilhetes:[],valid:{},contatos:{}};
+let st={cfg:{valor:10,premio:500,pix:'',nome:'',cidade:'',whats:''},rodada:null,bilhetes:[],valid:{},contatos:{}};
 let isAdmin=false;
 let api;
 if(DEMO){
-  const mem={cfg:{valor:10,premio:800,pix:'',nome:'',cidade:'',whats:'',rodada:'R01'},
+  const mem={cfg:{valor:10,premio:500,pix:'',nome:'',cidade:'',whats:'',rodada:'R01'},
     rod:{'R01':{id:'R01',status:'aberta',fecha_em:'2026-12-26T12:30:00.000Z',jogos:[
       ['Aston Villa','Leeds','26/12 09:30','Premier League'],['Ipswich','Brentford','26/12 12:00','Premier League'],['Fulham','Brighton','26/12 12:00','Premier League'],['Tottenham','Bournemouth','26/12 12:00','Premier League'],['Hull','Liverpool','26/12 14:30','Premier League'],
       ['Newcastle','Manchester City','26/12 17:00','Premier League'],['Coventry','Chelsea','27/12 11:00','Premier League'],['Santa Clara','Estrela da Amadora','27/12 12:30','Liga Portugal'],['Manchester Utd','Nottingham','27/12 13:30','Premier League'],['Crystal Palace','Arsenal','27/12 16:00','Premier League']
@@ -692,7 +692,7 @@ $('aNew').addEventListener('click',async e=>{
   try{await api.saveRodada({id,status:'fechada',fecha_em:null,jogos:Array.from({length:N},()=>({casa:'',fora:'',quando:'',liga:'',res:''}))});aDirty=false;await api.saveCfg({rodada:id});$('aMsg').textContent='Nova rodada criada. Cadastre os jogos, salve e mude para "Aberta".';await refresh()}catch(x){$('aMsg').textContent='Não consegui criar.'}
 });
 $('cSave').addEventListener('click',async()=>{
-  const n={pix:$('cPix').value.trim(),nome:$('cNome').value.trim(),cidade:$('cCid').value.trim(),valor:num($('cValor').value)||10,premio:num($('cPremio').value)||800,whats:$('cWhats').value.trim()};
+  const n={pix:$('cPix').value.trim(),nome:$('cNome').value.trim(),cidade:$('cCid').value.trim(),valor:num($('cValor').value)||10,premio:num($('cPremio').value)||500,whats:$('cWhats').value.trim()};
   try{await api.saveCfg(n);$('cMsg').textContent='Configuração salva ✔';await refresh()}catch(x){$('cMsg').textContent='Não consegui salvar.'}
 });
 $('vList').addEventListener('click',async e=>{
