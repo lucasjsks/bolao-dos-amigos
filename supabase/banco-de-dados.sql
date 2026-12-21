@@ -1,0 +1,82 @@
+-- =============================================================
+--  BOLÃO DOS AMIGOS — banco de dados (Supabase)
+--  1) Troque SEU_EMAIL@exemplo.com pelo e-mail que você vai usar
+--     para entrar no Admin (linha marcada abaixo).
+--  2) Cole tudo no Supabase em SQL Editor > New query > Run.
+-- =============================================================
+
+create table if not exists config (
+  id      int primary key default 1 check (id = 1),
+  pix     text default '',
+  nome    text default '',
+  cidade  text default '',
+  whats   text default '',
+  valor   numeric default 10,
+  premio  numeric default 800,
+  rodada  text
+);
+insert into config (id) values (1) on conflict do nothing;
+
+create table if not exists rodadas (
+  id      text primary key,
+  status  text not null default 'fechada' check (status in ('aberta','fechada','encerrada')),
+  jogos   jsonb not null default '[]',
+  fecha_em timestamptz,               -- palpites fecham sozinhos neste horário (1º jogo)
+  criada  timestamptz default now()
+);
+
+create table if not exists bilhetes (
+  id        text primary key check (id ~ '^[0-9]{8}$'),
+  rodada    text not null references rodadas(id) on delete cascade,
+  nome      text not null check (char_length(nome) between 1 and 60),
+  palpites  jsonb not null,
+  bilhetes  int not null check (bilhetes between 1 and 59049),
+  valor     numeric not null,
+  criado    timestamptz default now()
+);
+
+-- WhatsApp fica numa tabela separada: só o organizador consegue ler
+create table if not exists contatos (
+  id     text primary key references bilhetes(id) on delete cascade,
+  whats  text not null check (char_length(whats) <= 30)
+);
+
+create table if not exists validacoes (
+  id  text primary key references bilhetes(id) on delete cascade,
+  em  timestamptz default now()
+);
+
+-- >>> TROQUE O E-MAIL AQUI <<<
+create or replace function is_admin() returns boolean
+language sql stable as $$
+  select coalesce(auth.jwt() ->> 'email', '') = 'SEU_EMAIL@exemplo.com'
+$$;
+
+alter table config     enable row level security;
+alter table rodadas    enable row level security;
+alter table bilhetes   enable row level security;
+alter table contatos   enable row level security;
+alter table validacoes enable row level security;
+
+-- Todo mundo pode ver configuração, rodadas, bilhetes e validações
+create policy "ler config"     on config     for select using (true);
+create policy "ler rodadas"    on rodadas    for select using (true);
+create policy "ler bilhetes"   on bilhetes   for select using (true);
+create policy "ler validacoes" on validacoes for select using (true);
+
+-- Qualquer pessoa pode criar bilhete, só com a rodada aberta e no valor certo
+create policy "criar bilhete" on bilhetes for insert
+  with check (
+    exists (select 1 from rodadas r where r.id = rodada and r.status = 'aberta'
+                                  and (r.fecha_em is null or now() < r.fecha_em))
+    and valor = bilhetes * (select c.valor from config c where c.id = 1)
+  );
+create policy "criar contato" on contatos for insert
+  with check (exists (select 1 from bilhetes b where b.id = contatos.id));
+
+-- Só o organizador altera
+create policy "admin config"     on config     for update using (is_admin()) with check (is_admin());
+create policy "admin rodadas"    on rodadas    for all    using (is_admin()) with check (is_admin());
+create policy "admin bilhetes"   on bilhetes   for delete using (is_admin());
+create policy "admin contatos"   on contatos   for select using (is_admin());
+create policy "admin validacoes" on validacoes for all    using (is_admin()) with check (is_admin());
