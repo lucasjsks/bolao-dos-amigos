@@ -502,10 +502,10 @@ function render(){
   {const pv=Number(c.premio)||0;$('hPremio').textContent=Math.floor(pv).toLocaleString('pt-BR');$('hPremio').nextElementSibling.textContent=','+String(Math.round(pv%1*100)).padStart(2,'0');$('hN2').textContent=NJ()}
   $('hN').textContent=NJ();$('hValor').textContent=Number(c.valor).toLocaleString('pt-BR');
   $('hLive').classList.toggle('off',!aberta);
-  $('hStatus').textContent=!r?'Nenhuma rodada no momento':aberta?'Palpites abertos · Rodada '+r.id:r.status!=='encerrada'?'Bola rolando · palpites fechados':'Rodada encerrada';
+  $('hStatus').textContent=!r?(loaded?'Nenhuma rodada no momento':'Carregando…'):aberta?'Palpites abertos · Rodada '+r.id:r.status!=='encerrada'?'Bola rolando · palpites fechados':'Rodada encerrada';
   $('sRod').textContent=r?.id||'—';$('sBil').textContent=st.nValid||0;
   tick();
-  $('hGames').innerHTML=r?.jogos?.length?r.jogos.map(g=>`<div class="gs"><div class="q">${esc(g.liga||'')}</div><div class="vs">${crest(g.casa,g.ec,'lg')}<span>x</span>${crest(g.fora,g.ef,'lg')}</div><b>${esc(g.casa)}</b><b>${esc(g.fora)}</b><div class="q when">${esc(fmtQ(g.quando))}</div>${g.res?`<div class="q">Resultado: <em>${g.res==='1'?'Casa':g.res==='X'?'Empate':'Fora'}</em></div>`:''}</div>`).join(''):'<div class="msg" style="flex:1">Os jogos aparecem aqui quando a rodada abrir.</div>';
+  $('hGames').innerHTML=r?.jogos?.length?r.jogos.map(g=>`<div class="gs"><div class="q">${esc(g.liga||'')}</div><div class="vs">${crest(g.casa,g.ec,'lg')}<span>x</span>${crest(g.fora,g.ef,'lg')}</div><b>${esc(g.casa)}</b><b>${esc(g.fora)}</b><div class="q when">${esc(fmtQ(g.quando))}</div>${g.res?`<div class="q">Resultado: <em>${g.res==='1'?'Casa':g.res==='X'?'Empate':'Fora'}</em></div>`:''}</div>`).join(''):`<div class="msg" style="flex:1">${loaded?'Os jogos aparecem aqui quando a rodada abrir.':'Carregando os jogos…'}</div>`;
   const rk=vb.map(b=>({...b,...hits(b)})).sort((a,b)=>b.h-a.h||String(a.criado).localeCompare(String(b.criado)));
   const nres=r?.jogos?.filter(g=>g.res).length||0;
   const rowRk=(b,i)=>`<a class="it${nres&&i===0?' p1':''}" href="#b-${esc(b.id)}"><div style="display:flex;gap:10px;align-items:center"><span class="pos">${i+1}º</span><div><b>${esc(b.nome)}</b><div class="s">Nº ${esc(fmtId(b.id))} · ${b.bilhetes} bilhete(s)</div></div></div><span class="n">${b.h}</span></a>`;
