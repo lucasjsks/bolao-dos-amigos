@@ -49,7 +49,7 @@ create table if not exists validacoes (
 -- >>> TROQUE O E-MAIL AQUI <<<
 create or replace function is_admin() returns boolean
 language sql stable as $$
-  select coalesce(auth.jwt() ->> 'email', '') = 'SEU_EMAIL@exemplo.com'
+  select coalesce(auth.jwt() ->> 'email', '') = 'lucascontabilcrc@hotmail.com'
 $$;
 
 alter table config     enable row level security;
