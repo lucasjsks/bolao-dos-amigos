@@ -34,7 +34,7 @@ language sql stable security definer set search_path = public as $$
   select coalesce(jsonb_agg(jsonb_build_object(
       'id', b.id, 'rodada', b.rodada, 'nome', b.nome, 'palpites', b.palpites, 'bilhetes', b.bilhetes,
       'valor', b.valor, 'criado', b.criado, 'pedido', b.pedido,
-      'valid', exists (select 1 from validacoes v where v.id = b.id)) order by b.criado, b.id), '[]'::jsonb)
+      'valid', exists (select 1 from validacoes v where v.id = b.id)) order by (b.id <> alvo.chave), b.criado, b.id), '[]'::jsonb)
   from bilhetes b, alvo
   where b.id = alvo.chave or b.pedido = alvo.chave
 $$;
