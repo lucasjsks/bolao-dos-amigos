@@ -236,6 +236,7 @@ a{color:inherit}
 <div class="msg hide" id="jMsg"></div>
 <div id="games"></div>
 <div id="jForm">
+<div class="cart hide" id="cart"></div>
 <div class="form">
 <div><label for="fNome">Seu nome</label><input id="fNome" autocomplete="name" placeholder="Seu nome e sobrenome"></div>
 <div><label for="fWhats">WhatsApp com DDD</label><input id="fWhats" inputmode="tel" autocomplete="tel" placeholder="(86) 98888-7777"></div>
@@ -269,6 +270,19 @@ a{color:inherit}
 .pend b{font-size:17px;flex:1 1 100%}.pend span{font-size:14px;color:#5c4a00;flex:1 1 200px}.pend .btn{min-height:42px;display:inline-flex;align-items:center;text-decoration:none}
 .pkey{display:flex;gap:8px;align-items:center;background:#eef4f0;border-radius:10px;padding:8px 8px 8px 12px;margin:6px 0 12px}
 .pkey span{flex:1;font:600 14px ui-monospace,monospace;overflow-wrap:anywhere}.pkey .btn{min-height:40px;font-size:14px;flex:none;color:#0b1a10;border-color:#cfdad2}
+.sum .wrap{gap:10px}.stl{min-width:0}.stl .hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.sbt{display:flex;gap:6px;flex:none}.sbt .btn{min-height:46px;padding:0 12px;font-size:15px}.sbt .btn.o{background:#fff}
+@media(max-width:400px){.sbt .btn{padding:0 9px;font-size:14px}.tot{font-size:22px}}
+.cart{background:#fff8d9;border:1px solid #f3d36b;border-radius:16px;padding:12px;margin:14px 0 4px}
+.cth{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.cth b{font-size:16px}.cth span{font-weight:700;font-size:14px}
+.cti{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:6px 8px;margin-bottom:5px}
+.cti .cn{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.cti code{flex:1;font:600 13px ui-monospace,monospace;overflow-wrap:anywhere;color:#3d4a43}.cti b{flex:none;font-size:14px}
+.cti .cx{flex:none;min-height:32px;width:32px;padding:0;border-radius:8px;background:#f3f5f4;color:#a3291a;font-weight:800}
+.toast{position:fixed;left:50%;bottom:150px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.pedh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 2px 10px}.pedh b{font:400 22px Anton,sans-serif}.pedh span{font-weight:800}
+.ticket.foco{box-shadow:0 0 0 3px var(--y),0 6px 24px #0000000f}
 .okb{display:flex;gap:14px;align-items:center;background:#e9f8ee;border:1px solid #b9e6c9;border-radius:18px;padding:14px 16px;margin-bottom:14px}
 .okb .ck{flex:none;width:44px;height:44px;border-radius:50%;background:#16a34a;color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800}
 .okb b{display:block;font-size:18px}.okb span{font-size:14px;color:#2f4a3a}.okb span b{display:inline;font-size:15px;color:var(--ink)}
@@ -407,9 +421,8 @@ a{color:inherit}
 </div></section>
 
 <div class="sum hide" id="sumBar"><div class="wrap">
-<div class="c"><span><b id="sSeco">0</b>secos</span><span><b id="sDup">0</b>duplos</span><span><b id="sTri">0</b>triplos</span></div>
-<div><div class="hint" id="sNb">1 bilhete</div><div class="tot" id="sTot">R$ 10,00</div></div>
-<button class="btn y" id="sOk" disabled>Confirmar</button>
+<div class="stl"><div class="hint" id="sNb">Nenhuma aposta</div><div class="tot" id="sTot">R$ 0,00</div></div>
+<div class="sbt"><button class="btn o" id="sAdd" disabled>+ Outra aposta</button><button class="btn y" id="sOk" disabled>Faltam 10</button></div>
 </div></div>
 
 <nav class="tabbar" id="tabbar">
@@ -446,7 +459,7 @@ if(DEMO){
     val:{'48271935':1,'60318842':1},con:{'48271935':'(86) 99999-0000','60318842':'(86) 98888-1111'}};
   api={
     async load(){const r=mem.rod[mem.cfg.rodada]||null;return{cfg:{...mem.cfg},rodada:r&&JSON.parse(JSON.stringify(r)),bilhetes:mem.bil.filter(b=>b.rodada===r?.id&&(isAdmin||mine.includes(b.id))).map(b=>({...b})),valid:{...mem.val},contatos:isAdmin?{...mem.con}:{},nValid:mem.bil.filter(b=>b.rodada===r?.id&&mem.val[b.id]).length}},
-    async getTicket(id){const t=mem.bil.find(b=>b.id===id);if(!t)return null;return{t:{...t},rodada:JSON.parse(JSON.stringify(mem.rod[t.rodada]||null)),valid:!!mem.val[id]}},
+    async getTicket(id){const t=mem.bil.find(b=>b.id===id);if(!t)return null;const k=t.pedido||t.id;const g=mem.bil.filter(b=>(b.pedido||b.id)===k).sort((a,b)=>ordem(a,b));return{group:g.map(b=>({t:{...b},valid:!!mem.val[b.id]})),rodada:JSON.parse(JSON.stringify(mem.rod[t.rodada]||null))}},
     async addTicket(t,w){mem.bil.push({...t,criado:new Date().toISOString()});mem.con[t.id]=w},
     async saveCfg(c){Object.assign(mem.cfg,c)},
     async saveRodada(r){mem.rod[r.id]=JSON.parse(JSON.stringify(r))},
@@ -474,7 +487,7 @@ if(DEMO){
       }
       return{cfg,rodada,bilhetes,valid,contatos,nValid};
     },
-    async getTicket(id){const d=chk(await sb.rpc('buscar_bilhete',{p_id:id}));if(!d||!d.t)return null;const rodada=chk(await sb.from('rodadas').select('*').eq('id',d.t.rodada).maybeSingle());return{t:d.t,rodada,valid:!!d.valid}},
+    async getTicket(id){let arr;try{arr=chk(await sb.rpc('buscar_pedido',{p_id:id}))||[]}catch(e){const d=chk(await sb.rpc('buscar_bilhete',{p_id:id}));arr=d&&d.t?[{...d.t,valid:d.valid}]:[]}if(!arr.length)return null;const rodada=chk(await sb.from('rodadas').select('*').eq('id',arr[0].rodada).maybeSingle());return{group:arr.map(({valid,...t})=>({t,valid:!!valid})).sort((a,b)=>ordem(a.t,b.t)),rodada}},
     async addTicket(t,w){chk(await sb.from('bilhetes').insert(t));chk(await sb.from('contatos').insert({id:t.id,whats:w}))},
     async saveCfg(c){const{id,...rest}=c;chk(await sb.from('config').update(rest).eq('id',1))},
     async saveRodada(r){chk(await sb.from('rodadas').upsert(r))},
@@ -564,7 +577,7 @@ function render(){
     if(!document.activeElement?.closest?.('#games'))renderGames();
   }
   $('sumBar').classList.toggle('hide',!(view==='jogar'&&aberta));
-  calc();
+  syncCart();renderCart();calc();
   // ranking
   $('rkInfo').textContent=nres+' de '+NJ()+' resultados';
   const vencedores=nres===NJ()&&rk.length?rk.filter(b=>b.h===rk[0].h):[];
@@ -604,103 +617,144 @@ setInterval(tick,1000);
 {const cf=$('conf'),cols=['#ffd23f','#fff3b0','#ffffff','#e09b00'];for(let i=0;i<14;i++){const e=document.createElement('i');e.style.left=(i*7+Math.random()*5)+'%';e.style.background=cols[i%4];e.style.animationDelay=(-Math.random()*6)+'s';e.style.animationDuration=(5+Math.random()*4)+'s';cf.append(e)}}
 
 /* ================= jogar ================= */
-function calc(){
-  const k=combos(picks),v=st.cfg.valor;
-  $('sSeco').textContent=k.s;$('sDup').textContent=k.d;$('sTri').textContent=k.t;
-  $('sNb').textContent=k.n+(k.n>1?' bilhetes':' bilhete');$('sTot').textContent=brl(k.n*v);
-  const fe=picks.filter(p=>p.length).length;$('rObr').textContent=fe+' de '+NJ();$('pBar').style.width=(NJ()?fe/NJ()*100:0)+'%';$('sOk').textContent=k.ok?'Confirmar':'Faltam '+(NJ()-fe);$('sOk').disabled=!k.ok;
+let cart=[];
+try{const c=JSON.parse(localStorage.getItem('bolao-carrinho')||'null');if(c&&Array.isArray(c.itens))cart=c.itens.map(x=>({...x,_r:c.rodada}))}catch(e){}
+const saveCart=()=>{try{localStorage.setItem('bolao-carrinho',JSON.stringify({rodada:st.rodada?.id,itens:cart.map(({_r,...x})=>x)}))}catch(e){}};
+const palStr=p=>p.map(x=>x.join('')).join(' ');
+function syncCart(){if(st.rodada&&cart.some(c=>c._r&&c._r!==st.rodada.id)){cart=[];saveCart()}cart.forEach(c=>c._r=st.rodada?.id)}
+function renderCart(){
+  const el=$('cart');if(!el)return;
+  if(!cart.length){el.classList.add('hide');el.innerHTML='';return}
+  el.classList.remove('hide');
+  const tot=cart.reduce((a,c)=>a+c.valor,0);
+  el.innerHTML=`<div class="cth"><b>🛒 Suas apostas</b><span>${cart.length} ${cart.length>1?'apostas':'aposta'} · ${brl(tot)}</span></div>`+cart.map((c,i)=>`<div class="cti"><span class="cn">${i+1}</span><code>${esc(palStr(c.palpites))}</code><b>${brl(c.valor)}</b><button class="cx" data-rm="${i}" aria-label="Remover aposta ${i+1}">✕</button></div>`).join('')+`<p class="hint" style="margin:6px 0 0">Monte mais uma acima ou toque em <b>Pagar</b> para pagar tudo num Pix só.</p>`;
 }
+function calc(){
+  const k=combos(picks),v=st.cfg.valor,fe=picks.filter(p=>p.length).length,nj=NJ();
+  const cur=k.ok?k.n*v:0,tc=cart.reduce((a,c)=>a+c.valor,0),nAp=cart.length+(k.ok?1:0);
+  $('rObr').textContent=fe+' de '+nj;$('pBar').style.width=(nj?fe/nj*100:0)+'%';
+  const extra=(k.d||k.t)&&fe?` · esta: ${[k.d?k.d+(k.d>1?' duplos':' duplo'):'',k.t?k.t+(k.t>1?' triplos':' triplo'):''].filter(Boolean).join(' e ')}`:'';
+  $('sNb').textContent=(nAp?nAp+(nAp>1?' apostas':' aposta'):'Nenhuma aposta ainda')+extra;
+  $('sTot').textContent=brl(tc+(k.ok?cur:k.n*v*(fe?1:0)));
+  $('sAdd').disabled=!k.ok||cart.length>=9;
+  const podePagar=k.ok||(cart.length&&fe===0);
+  $('sOk').disabled=!podePagar;
+  $('sOk').textContent=podePagar?'Pagar '+brl(tc+cur):'Faltam '+(nj-fe);
+}
+function aposta(){const k=combos(picks);return{palpites:picks.map(p=>OPTS.filter(o=>p.includes(o))),bilhetes:k.n,valor:k.n*st.cfg.valor}}
+function toast(m){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.append(t)}t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
+$('sAdd').addEventListener('click',()=>{
+  if(!combos(picks).ok)return;cart.push({...aposta(),_r:st.rodada?.id});saveCart();
+  picks=blank();renderGames();renderCart();calc();
+  toast(`Aposta ${cart.length} guardada! Monte a próxima.`);
+  $('games').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('cart').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;cart.splice(+b.dataset.rm,1);saveCart();renderCart();calc()});
 $('bSurp').addEventListener('click',()=>{picks=picks.map(()=>[OPTS[crypto.getRandomValues(new Uint8Array(1))[0]%3]]);renderGames();calc()});
 $('bLimpa').addEventListener('click',()=>{picks=blank();renderGames();calc()});
 $('games').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const p=picks[+b.dataset.g],o=b.dataset.o,k=p.indexOf(o);k<0?p.push(o):p.splice(k,1);b.classList.toggle('sel',k<0);b.setAttribute('aria-pressed',k<0);b.closest('.game').classList.toggle('done',p.length>0);calc()});
 $('sOk').addEventListener('click',async()=>{
-  const nome=$('fNome').value.trim(),w=$('fWhats').value.trim();
+  const nome=$('fNome').value.trim(),w=$('fWhats').value.trim(),k=combos(picks),fe=picks.filter(p=>p.length).length;
+  if(!k.ok&&fe){$('fErr').textContent='Termine a aposta que está marcando ou toque em Limpar.';return}
+  const lista=[...cart.map(({_r,...c})=>c),...(k.ok?[aposta()]:[])];
+  if(!lista.length)return;
   if(!nome){$('fErr').textContent='Coloque seu nome.';$('fNome').focus();return}
   if(w.replace(/\D/g,'').length<10){$('fErr').textContent='Coloque o WhatsApp com DDD.';$('fWhats').focus();return}
   $('fErr').textContent='';
-  const k=combos(picks),id=code();
-  const t={id,rodada:st.rodada.id,nome:nome.slice(0,60),palpites:picks.map(p=>OPTS.filter(o=>p.includes(o))),bilhetes:k.n,valor:k.n*st.cfg.valor};
-  $('sOk').disabled=true;$('sOk').textContent='Enviando…';
-  try{await api.addTicket(t,w.slice(0,30))}catch(e){$('fErr').textContent='Não consegui registrar. Verifique a internet e tente de novo.';$('sOk').textContent='Confirmar';calc();return}
+  const ids=[];while(ids.length<lista.length){const c=code();if(!ids.includes(c))ids.push(c)}
+  const pedido=lista.length>1?ids[0]:null;
+  $('sOk').disabled=$('sAdd').disabled=true;$('sOk').textContent='Enviando…';
+  const feitos=[];
+  try{for(let i=0;i<lista.length;i++){await api.addTicket({id:ids[i],rodada:st.rodada.id,nome:nome.slice(0,60),...lista[i],...(pedido?{pedido}:{})},w.slice(0,30));feitos.push(ids[i])}}
+  catch(e){console.error(e);if(!feitos.length){$('fErr').textContent='Não consegui registrar. Verifique a internet e tente de novo.';calc();return}
+    $('fErr').textContent=`Só ${feitos.length} de ${lista.length} apostas foram registradas. As que faltaram continuam no carrinho.`}
   try{localStorage.setItem('bolao-nome',nome);localStorage.setItem('bolao-whats',w)}catch(e){}
-  mine.push(id);saveMine();justMade=id;picks=blank();$('sOk').textContent='Confirmar';
-  await refresh();location.hash='#b-'+id;
+  mine.push(...feitos);saveMine();justMade=feitos[0];
+  const resto=lista.slice(feitos.length);cart=resto.map(c=>({...c,_r:st.rodada.id}));saveCart();
+  picks=blank();renderCart();
+  await refresh();location.hash='#b-'+feitos[0];
 });
 try{$('fNome').value=localStorage.getItem('bolao-nome')||'';$('fWhats').value=localStorage.getItem('bolao-whats')||''}catch(e){}
 
 /* ================= bilhete ================= */
 let tkCache={},justMade=null;
+const chave=b=>b.pedido||b.id;
+const ordem=(a,b)=>((a.id===chave(a))?0:1)-((b.id===chave(b))?0:1)||String(a.criado).localeCompare(String(b.criado))||a.id.localeCompare(b.id);
 function renderTicket(){
   const box=$('tkBox'),loc=st.bilhetes.find(b=>b.id===curTk);
-  if(loc)return drawTicket({t:loc,rodada:st.rodada,valid:!!st.valid[curTk]});
+  if(loc){const k=chave(loc),g=st.bilhetes.filter(b=>chave(b)===k).sort(ordem);return drawGroup(g.map(b=>({t:b,valid:!!st.valid[b.id]})),st.rodada)}
   const c=tkCache[curTk];
-  if(c&&Date.now()-c.at<20000){if(c.miss){box.dataset.id='';box.innerHTML=`<div class="msg">Não encontramos a aposta <b>Nº ${esc(fmtId(curTk))}</b>. Confira o número no seu comprovante. <a href="#acompanhar" style="color:var(--ink);font-weight:700">Buscar outra</a></div>`}else drawTicket(c);return}
+  if(c&&Date.now()-c.at<20000){if(c.miss){box.dataset.id='';box.innerHTML=`<div class="msg">Não encontramos a aposta <b>Nº ${esc(fmtId(curTk))}</b>. Confira o número no seu comprovante. <a href="#acompanhar" style="color:var(--ink);font-weight:700">Buscar outra</a></div>`}else drawGroup(c.group,c.rodada);return}
   if(!c){box.dataset.id='';box.innerHTML='<div class="msg">Buscando aposta…</div>'}
   api.getTicket(curTk).then(d=>{tkCache[curTk]=d?{...d,at:Date.now()}:{miss:1,at:Date.now()};if(view==='bilhete')renderTicket()}).catch(()=>{box.innerHTML='<div class="msg">Não consegui buscar agora. Verifique a internet e tente de novo.</div>'});
 }
 const LAB={'1':'Casa','X':'Empate','2':'Fora'};
-function drawTicket({t,rodada,valid}){
-  const box=$('tkBox'),j=rodada?.jogos||[];
-  const sig=t.id+(valid?'v':'p')+j.map(g=>g.res).join('')+(justMade===t.id?'n':'');
-  if(box.dataset.id===sig)return;box.dataset.id=sig;
+function ticketCard(t,valid,j,titulo){
   let h=0,r=0;j.forEach((g,i)=>{if(g.res){r++;if(t.palpites[i]?.includes(g.res))h++}});
-  let pos='—';
-  if(valid&&rodada?.id===st.rodada?.id){const rk=st.bilhetes.filter(b=>st.valid[b.id]).map(b=>({id:b.id,h:hits(b).h,c:String(b.criado)})).sort((a,b)=>b.h-a.h||a.c.localeCompare(b.c));const i=rk.findIndex(x=>x.id===t.id);if(i>=0)pos=(i+1)+'º'}
-  const pc=valid?'':pixCode(t.valor,t.id),novo=justMade===t.id;
-  box.innerHTML=`${!novo&&!valid&&pc?`<div class="pend"><b>⏳ Pagamento pendente</b><span>Esta aposta ainda não foi paga. Use o Pix abaixo e envie o comprovante.</span><a href="#pagar" class="btn y" id="goPay">Pagar agora</a></div>`:''}${novo?`<div class="okb"><div class="ck">✓</div><div><b>Aposta registrada!</b><span>Guarde o número <b>${esc(fmtId(t.id))}</b> para acompanhar seu jogo.</span></div></div>`:''}
-<div class="ticket"><div class="th"><div><div class="tl">COMPROVANTE DE APOSTA</div><h3>Nº ${esc(fmtId(t.id))}</h3></div><span class="pill ${valid?'':'r'}">${valid?'VALIDADO':'AGUARDANDO PAGAMENTO'}</span></div>
+  return `<div class="ticket${t.id===curTk?' foco':''}"><div class="th"><div><div class="tl">${titulo}</div><h3>Nº ${esc(fmtId(t.id))}</h3></div><span class="pill ${valid?'':'r'}">${valid?'VALIDADO':'AGUARDANDO PAGAMENTO'}</span></div>
 <div class="tinfo"><span><b>${esc(t.nome)}</b></span><span>Rodada ${esc(t.rodada)}${t.criado?' · '+esc(fmtDT(t.criado)):''}</span></div>
 <div class="tst"><div><b>${valid?h:'—'}</b><span>acertos</span></div><div><b>${r}/${j.length}</b><span>jogos finalizados</span></div></div>
 <table class="tgrid">${j.map((g,i)=>{const p=t.palpites[i]||[],d=o=>p.includes(o)?'<span class="dot"></span>':'';const cls=g.res?(p.includes(g.res)?'h':'m'):'';return`<tr class="${cls}"><td class="m">${d('1')}</td><td><span class="tn">${crest(g.casa,g.ec,'sm')}${esc(g.casa)}</span></td><td class="m">${d('X')}</td><td class="a"><span class="tn r">${esc(g.fora)}${crest(g.fora,g.ef,'sm')}</span></td><td class="m">${d('2')}</td></tr>`}).join('')}</table>
-<div class="tfoot"><span>${t.bilhetes} bilhete(s)</span><b>Total ${brl(t.valor)}</b></div>
-${valid?'':`<div class="pay"><div id="qr"></div><div><div class="hint">Valor a pagar</div><div class="big">${brl(t.valor)}</div>
-${pc?`<div class="hint">Pix Copia e Cola · já vem com o valor de ${brl(t.valor)}</div><div class="code" id="pc">${esc(pc)}</div><button class="btn" id="cpPix" style="width:100%">Copiar código Pix</button>`:`<p class="hint">${DEMO?'Modo demonstração: cadastre sua chave Pix no Admin para gerar o QR Code.':'O organizador ainda não cadastrou a chave Pix.'}</p>`}
-<ol class="steps2"><li><b>Pague o Pix</b> pelo QR Code ou Copia e Cola.</li><li><b>Envie o comprovante</b> no WhatsApp ${esc(fmtTel(st.cfg.whats))} pelo botão abaixo.</li><li><b>Pronto!</b> Quando o organizador confirmar, sua aposta aparece como <b>Validado</b>.</li></ol>
-${st.cfg.whats?`<button class="btn zap" id="sendC" style="width:100%">Enviar comprovante no WhatsApp</button>`:''}</div></div>`}
-<div class="tact"><button class="btn y" id="svRc">Salvar comprovante</button><button class="btn o" id="cpNum">Copiar número</button><button class="btn o" id="shTk">Compartilhar</button><button class="btn o" id="cpTk">Copiar palpites</button></div></div>`;
+<div class="tfoot"><span>${t.bilhetes} bilhete(s)</span><b>${brl(t.valor)}</b></div></div>`;
+}
+function drawGroup(group,rodada){
+  const box=$('tkBox'),j=rodada?.jogos||[],n=group.length,ids=group.map(g=>g.t.id);
+  const ped=group[0].t.pedido||group[0].t.id,novo=ids.includes(justMade);
+  const sig=ids.join(',')+group.map(g=>g.valid?'v':'p').join('')+j.map(g=>g.res).join('')+(novo?'n':'')+curTk;
+  if(box.dataset.id===sig)return;box.dataset.id=sig;
+  const devem=group.filter(g=>!g.valid),total=devem.reduce((a,g)=>a+Number(g.t.valor||0),0),nomes=ids.map(fmtId).join(', ');
+  const pc=devem.length?pixCode(total,ped):'';
+  box.innerHTML=`${!novo&&devem.length&&pc?`<div class="pend"><b>⏳ Pagamento pendente</b><span>${devem.length>1?devem.length+' apostas ainda não foram pagas':'Esta aposta ainda não foi paga'}. Use o Pix abaixo e envie o comprovante.</span><a href="#pagar" class="btn y" id="goPay">Pagar agora</a></div>`:''}${novo?`<div class="okb"><div class="ck">✓</div><div><b>${n>1?n+' apostas registradas!':'Aposta registrada!'}</b><span>Guarde ${n>1?'os números':'o número'} <b>${esc(nomes)}</b> para acompanhar.${n>1?' Basta um deles para ver todas.':''}</span></div></div>`:''}
+${n>1?`<div class="pedh"><b>Pedido com ${n} apostas</b><span>Total ${brl(group.reduce((a,g)=>a+Number(g.t.valor||0),0))}</span></div>`:''}
+${group.map((g,i)=>ticketCard(g.t,g.valid,j,n>1?`APOSTA ${i+1} DE ${n}`:'COMPROVANTE DE APOSTA')).join('')}
+${devem.length?`<div class="ticket" id="payBox"><div class="pay"><div id="qr"></div><div><div class="hint">Valor a pagar${devem.length>1?` · ${devem.length} apostas`:''}</div><div class="big">${brl(total)}</div>
+${pc?`<div class="hint">Pix Copia e Cola · já vem com o valor de ${brl(total)}</div><div class="code" id="pc">${esc(pc)}</div><button class="btn" id="cpPix" style="width:100%">Copiar código Pix</button>`:`<p class="hint">${DEMO?'Modo demonstração: cadastre sua chave Pix no Admin para gerar o QR Code.':'O organizador ainda não cadastrou a chave Pix.'}</p>`}
+<ol class="steps2"><li><b>Pague um Pix só</b> pelo QR Code ou Copia e Cola.</li><li><b>Envie o comprovante</b> no WhatsApp ${esc(fmtTel(st.cfg.whats))} pelo botão abaixo.</li><li><b>Pronto!</b> Quando o organizador confirmar, ${devem.length>1?'suas apostas aparecem':'sua aposta aparece'} como <b>Validado</b>.</li></ol>
+${st.cfg.whats?`<button class="btn zap" id="sendC" style="width:100%">Enviar comprovante no WhatsApp</button>`:''}</div></div></div>`:''}
+<div class="tact"><button class="btn y" id="svRc">Salvar comprovante</button><button class="btn o" id="cpNum">Copiar ${n>1?'números':'número'}</button><button class="btn o" id="shTk">Compartilhar</button>${n===1?'<button class="btn o" id="cpTk">Copiar palpites</button>':''}</div>`;
   if(pc&&window.QRCode){try{new QRCode($('qr'),{text:pc,width:360,height:360,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}else $('qr')?.remove();
-  const link=location.href.split('#')[0]+'#b-'+t.id;
-  const txt=`*BOLÃO DOS AMIGOS*\nComprovante de aposta Nº ${fmtId(t.id)}\nRodada ${t.rodada} · ${t.nome} · ${brl(t.valor)}\n\n`+j.map((g,i)=>`${g.casa} x ${g.fora}: ${(t.palpites[i]||[]).map(o=>LAB[o]).join('/')}`).join('\n');
+  if(n>1&&curTk!==ids[0])box.querySelector('.ticket.foco')?.scrollIntoView({block:'start'});
+  const link=location.href.split('#')[0]+'#b-'+ids[0];
+  const txt=`*BOLÃO DOS AMIGOS*\n${n>1?`Pedido com ${n} apostas`:'Comprovante de aposta'} · Rodada ${group[0].t.rodada}\n${group[0].t.nome}\n\n`+group.map((g,i)=>`*Aposta Nº ${fmtId(g.t.id)}* (${brl(g.t.valor)})\n`+j.map((jg,k)=>`${jg.casa} x ${jg.fora}: ${(g.t.palpites[k]||[]).map(o=>LAB[o]).join('/')}`).join('\n')).join('\n\n');
   $('shTk').onclick=()=>wa('',txt+'\n\nAcompanhe: '+link);
-  if($('sendC'))$('sendC').onclick=()=>wa(st.cfg.whats,`Olá! Fiz o Pix da minha aposta no *Bolão dos Amigos*.\n\n*Aposta Nº ${fmtId(t.id)}*\nNome: ${t.nome}\nValor: ${brl(t.valor)}\n\nSegue o comprovante 👇`);
-  $('cpNum').onclick=async e=>{try{await navigator.clipboard.writeText(t.id);e.target.textContent='Número copiado!'}catch(x){e.target.textContent=fmtId(t.id)}};
-  if($('cpKey'))$('cpKey').onclick=async e=>{try{await navigator.clipboard.writeText(st.cfg.pix);e.target.textContent='Copiada!'}catch(x){const g=document.createRange();g.selectNodeContents($('pk'));getSelection().removeAllRanges();getSelection().addRange(g);e.target.textContent='Selecionada'}};
+  if($('sendC'))$('sendC').onclick=()=>wa(st.cfg.whats,`Olá! Fiz o Pix ${devem.length>1?'das minhas apostas':'da minha aposta'} no *Bolão dos Amigos*.\n\n${devem.map(g=>`*Aposta Nº ${fmtId(g.t.id)}* · ${brl(g.t.valor)}`).join('\n')}\nNome: ${group[0].t.nome}\n*Total: ${brl(total)}*\n\nSegue o comprovante 👇`);
+  $('cpNum').onclick=async e=>{try{await navigator.clipboard.writeText(ids.join(', '));e.target.textContent='Copiado!'}catch(x){e.target.textContent=nomes}};
   if($('cpPix'))$('cpPix').onclick=async e=>{try{await navigator.clipboard.writeText(pc);e.target.textContent='Copiado! Agora cole no app do banco'}catch(x){const g=document.createRange();g.selectNodeContents($('pc'));getSelection().removeAllRanges();getSelection().addRange(g);e.target.textContent='Selecionado — toque em Copiar'}};
-  if($('goPay'))$('goPay').onclick=e=>{e.preventDefault();document.querySelector('.pay')?.scrollIntoView({behavior:'smooth',block:'start'})};
-  $('cpTk').onclick=()=>{picks=t.palpites.map(p=>[...p]);location.hash='#jogar'};
-  $('svRc').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Gerando…';try{await saveReceipt(t,j,valid,link)}catch(x){console.error(x)}b.disabled=false;b.textContent='Salvar comprovante'};
+  if($('goPay'))$('goPay').onclick=e=>{e.preventDefault();$('payBox')?.scrollIntoView({behavior:'smooth',block:'start'})};
+  if($('cpTk'))$('cpTk').onclick=()=>{picks=group[0].t.palpites.map(p=>[...p]);location.hash='#jogar'};
+  $('svRc').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Gerando…';try{await saveReceipt(group,j)}catch(x){console.error(x)}b.disabled=false;b.textContent='Salvar comprovante'};
 }
 const loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
-async function saveReceipt(t,j,valid,link){
+async function saveReceipt(group,j){
   try{await document.fonts?.ready}catch(e){}
-  const W=1080,RH=96,top=470,H=top+j.length*RH+250,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  const A='Anton, Impact, sans-serif',B='Barlow, Arial, sans-serif',INK='#0d1512',Y='#ffd23f';
-  x.fillStyle='#fff';x.fillRect(0,0,W,H);
-  x.fillStyle=INK;x.fillRect(0,0,W,300);
-  x.fillStyle=Y;x.font='52px '+A;x.fillText('BOLÃO DOS AMIGOS',60,100);
-  x.fillStyle='#bfc6c2';x.font='600 30px '+B;x.fillText('COMPROVANTE DE APOSTA · RODADA '+t.rodada,60,152);
-  x.fillStyle='#fff';x.font='92px '+A;x.fillText('Nº '+fmtId(t.id),60,262);
-  const st_=valid?'VALIDADO':'AGUARDANDO PAGAMENTO';x.font='700 26px '+B;const sw=x.measureText(st_).width+44;
-  x.fillStyle=valid?'#16a34a':'#e0412f';x.beginPath();x.roundRect(W-60-sw,206,sw,56,28);x.fill();x.fillStyle='#fff';x.fillText(st_,W-60-sw+22,244);
-  x.fillStyle=INK;x.font='700 36px '+B;x.fillText(t.nome,60,370);
-  x.fillStyle='#68756e';x.font='500 28px '+B;x.fillText((t.criado?fmtDT(t.criado)+'  ·  ':'')+t.bilhetes+' bilhete(s)',60,416);
+  const n=group.length,W=1080,RH=86,BH=96,top=330,blk=BH+j.length*RH+30,H=top+n*blk+230,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const A='Anton, Impact, sans-serif',B='Barlow, Arial, sans-serif',INK='#0d1512',Y='#ffd23f',t0=group[0].t;
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle=INK;x.fillRect(0,0,W,250);
+  x.fillStyle=Y;x.font='52px '+A;x.fillText('BOLÃO DOS AMIGOS',60,96);
+  x.fillStyle='#bfc6c2';x.font='600 30px '+B;x.fillText((n>1?'COMPROVANTE · '+n+' APOSTAS':'COMPROVANTE DE APOSTA')+' · RODADA '+t0.rodada,60,148);
+  x.fillStyle='#fff';x.font='600 34px '+B;x.fillText(t0.nome+(t0.criado?'  ·  '+fmtDT(t0.criado):''),60,210);
   const imgs=await Promise.all(j.flatMap(g=>[loadImg(crestSrc(g.casa,g.ec)),loadImg(crestSrc(g.fora,g.ef))]));
-  j.forEach((g,i)=>{const y=top+i*RH,p=t.palpites[i]||[];
-    x.fillStyle=i%2?'#ffffff':'#f6f8f7';x.fillRect(40,y,W-80,RH);
-    x.fillStyle='#9aa59f';x.font='600 24px '+B;x.fillText(String(i+1),58,y+58);
-    const ic=imgs[i*2],if_=imgs[i*2+1];
-    if(ic)x.drawImage(ic,96,y+20,56,56);if(if_)x.drawImage(if_,158,y+20,56,56);
-    x.fillStyle=INK;let f=32;x.font='700 '+f+'px '+B;const nm=g.casa+' x '+g.fora;while(x.measureText(nm).width>440&&f>18){f-=2;x.font='700 '+f+'px '+B}
-    x.fillText(nm,232,y+58);
-    ['1','X','2'].forEach((o,k)=>{const bx=W-60-(3-k)*104+8,on=p.includes(o);x.fillStyle=on?Y:'#fff';x.strokeStyle=on?Y:'#d5dbd8';x.lineWidth=3;x.beginPath();x.roundRect(bx,y+18,92,60,14);x.fill();x.stroke();x.fillStyle=on?INK:'#9aa59f';x.font='36px '+A;const tw=x.measureText(o).width;x.fillText(o,bx+46-tw/2,y+62)})});
-  const fy=top+j.length*RH+30;
+  group.forEach((g,gi)=>{const t=g.t,y0=top-50+gi*blk;
+    x.fillStyle='#f0f3f1';x.fillRect(40,y0,W-80,BH-16);
+    x.fillStyle=INK;x.font='54px '+A;x.fillText('Nº '+fmtId(t.id),64,y0+60);
+    const stt=g.valid?'VALIDADO':'AGUARDANDO PAGAMENTO';x.font='700 22px '+B;const sw=x.measureText(stt).width+36;
+    x.fillStyle=g.valid?'#16a34a':'#e0412f';x.beginPath();x.roundRect(W-64-sw,y0+18,sw,44,22);x.fill();x.fillStyle='#fff';x.fillText(stt,W-64-sw+18,y0+48);
+    x.fillStyle='#68756e';x.font='600 24px '+B;const vv=brl(t.valor);x.fillText(vv,W-64-sw-20-x.measureText(vv).width,y0+48);
+    j.forEach((jg,i)=>{const y=y0+BH+i*RH,p=t.palpites[i]||[];
+      x.fillStyle=i%2?'#ffffff':'#f9faf9';x.fillRect(40,y,W-80,RH);
+      x.fillStyle='#9aa59f';x.font='600 22px '+B;x.fillText(String(i+1),58,y+52);
+      const ic=imgs[i*2],if_=imgs[i*2+1];if(ic)x.drawImage(ic,96,y+17,52,52);if(if_)x.drawImage(if_,154,y+17,52,52);
+      x.fillStyle=INK;let f=30;x.font='700 '+f+'px '+B;const nm=jg.casa+' x '+jg.fora;while(x.measureText(nm).width>450&&f>18){f-=2;x.font='700 '+f+'px '+B}
+      x.fillText(nm,224,y+53);
+      ['1','X','2'].forEach((o,k)=>{const bx=W-60-(3-k)*100+8,on=p.includes(o);x.fillStyle=on?Y:'#fff';x.strokeStyle=on?Y:'#d5dbd8';x.lineWidth=3;x.beginPath();x.roundRect(bx,y+15,88,56,12);x.fill();x.stroke();x.fillStyle=on?INK:'#9aa59f';x.font='32px '+A;const tw=x.measureText(o).width;x.fillText(o,bx+44-tw/2,y+55)})})});
+  const fy=top-50+n*blk+10,tot=group.reduce((a,g)=>a+Number(g.t.valor||0),0);
   x.setLineDash([14,10]);x.strokeStyle='#cfd6d2';x.lineWidth=3;x.beginPath();x.moveTo(40,fy);x.lineTo(W-40,fy);x.stroke();x.setLineDash([]);
-  x.fillStyle=INK;x.font='64px '+A;const tot='TOTAL '+brl(t.valor);x.fillText(tot,60,fy+96);
-  x.fillStyle='#68756e';x.font='500 26px '+B;x.fillText('Acompanhe no site em "Acompanhar aposta" com o número acima.',60,fy+150);
+  x.fillStyle=INK;x.font='64px '+A;x.fillText('TOTAL '+brl(tot),60,fy+96);
+  x.fillStyle='#68756e';x.font='500 26px '+B;x.fillText('Acompanhe no site em "Acompanhar aposta" com qualquer número acima.',60,fy+150);
   x.fillStyle=Y;x.fillRect(0,H-16,W,16);
-  const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name='comprovante-bolao-'+t.id+'.png';
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name='comprovante-bolao-'+t0.id+'.png';
   const file=new File([blob],name,{type:'image/png'});
-  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Comprovante Nº '+fmtId(t.id)});return}catch(e){if(e.name==='AbortError')return}}
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Comprovante Nº '+fmtId(t0.id)});return}catch(e){if(e.name==='AbortError')return}}
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
 }
 $('trackF').addEventListener('submit',e=>{e.preventDefault();const d=$('tNum').value.replace(/\D/g,'');if(d.length!==8){$('tErr').textContent='O número tem 8 dígitos.';return}$('tErr').textContent='';delete tkCache[d];location.hash='#b-'+d});
@@ -732,7 +786,12 @@ function renderAdmin(){
    const lid=rk.length?rk.filter(b=>b.h===rk[0].h):[],fim=nj&&nres===nj;
    $('topInfo').textContent=!rk.length?'Nenhuma aposta validada ainda.':fim?`Rodada encerrada (${nres}/${nj} resultados). ${lid.length>1?lid.length+' vencedores dividem':'Vencedor leva'} ${brl(st.cfg.premio/lid.length)}${lid.length>1?' cada':''}.`:`${nres} de ${nj} resultados lançados · ${rk.length} apostas validadas. Empatados ficam na mesma posição.`;
    $('top10').innerHTML=rk.length?rk.slice(0,10).map(b=>`<a class="tp${b.pos===1&&nres?' l':''}" href="#b-${esc(b.id)}"><span class="ps">${b.pos}º</span><div class="nm"><b>${esc(b.nome)}</b><small>Nº ${esc(fmtId(b.id))}${st.contatos[b.id]?' · '+esc(fmtTel(st.contatos[b.id])):''}</small></div><div class="pt"><b>${b.h}</b><small>${b.h===1?'ponto':'pontos'}</small></div>${fim&&b.pos===1?`<span class="win">🏆 ${brl(st.cfg.premio/lid.length)}</span>`:''}</a>`).join(''):'<div class="msg">O top 10 aparece quando houver apostas validadas.</div>'}
-  $('vList').innerHTML=st.bilhetes.length?[...st.bilhetes].sort((a,b)=>(st.valid[a.id]?1:0)-(st.valid[b.id]?1:0)||String(b.criado).localeCompare(String(a.criado))).map(b=>{const ok=st.valid[b.id],tel=st.contatos[b.id]||'';return`<div class="it"><a href="#b-${esc(b.id)}" style="text-decoration:none;color:inherit;flex:1 1 180px"><b>${esc(b.nome)}</b> <span class="pill ${ok?'':'r'}">${ok?'Validado':'Pendente'}</span><div class="s">Nº ${esc(fmtId(b.id))} · ${brl(b.valor)} · ${esc(fmtTel(tel))}</div></a><div class="row" style="flex:0 1 auto">${ok?`<button class="btn zap" data-av="${esc(b.id)}">Avisar</button><button class="btn o" data-un="${esc(b.id)}">Desfazer</button>`:`<button class="btn" data-ok="${esc(b.id)}">Validar</button><button class="btn r" data-del="${esc(b.id)}">Excluir</button>`}</div></div>`}).join(''):'<div class="msg">Nenhum bilhete ainda.</div>';
+  {const grupos={};st.bilhetes.forEach(b=>{(grupos[chave(b)]=grupos[chave(b)]||[]).push(b)});
+   const gl=Object.values(grupos).map(g=>g.sort(ordem));
+   const okG=g=>g.every(b=>st.valid[b.id]);
+   gl.sort((a,b)=>(okG(a)?1:0)-(okG(b)?1:0)||String(b[0].criado).localeCompare(String(a[0].criado)));
+   $('vList').innerHTML=gl.length?gl.map(g=>{const ok=okG(g),parc=!ok&&g.some(b=>st.valid[b.id]),ids=g.map(b=>b.id).join(','),tel=st.contatos[g[0].id]||'',tot=g.reduce((a,b)=>a+Number(b.valor||0),0);
+     return`<div class="it"><a href="#b-${esc(g[0].id)}" style="text-decoration:none;color:inherit;flex:1 1 180px"><b>${esc(g[0].nome)}</b> <span class="pill ${ok?'':'r'}">${ok?'Validado':parc?'Parcial':'Pendente'}</span>${g.length>1?` <span class="pill y">${g.length} apostas</span>`:''}<div class="s">${g.map(b=>'Nº '+esc(fmtId(b.id))).join(' · ')}</div><div class="s"><b style="font-size:13px;color:var(--ink)">${brl(tot)}</b> · ${esc(fmtTel(tel))}</div></a><div class="row" style="flex:0 1 auto">${ok?`<button class="btn zap" data-av="${esc(ids)}">Avisar</button><button class="btn o" data-un="${esc(ids)}">Desfazer</button>`:`<button class="btn" data-ok="${esc(ids)}">Validar${g.length>1?' tudo':''}</button><button class="btn r" data-del="${esc(ids)}">Excluir</button>`}</div></div>`}).join(''):'<div class="msg">Nenhum bilhete ainda.</div>'}
   {const tot=st.bilhetes.reduce((a,b)=>a+Number(b.valor||0),0),pg=st.bilhetes.filter(b=>st.valid[b.id]),tp=pg.reduce((a,b)=>a+Number(b.valor||0),0);$('vSum').innerHTML=`<div><b>${st.bilhetes.length}</b><span>bilhetes</span></div><div><b>${pg.length}</b><span>validados</span></div><div><b>${brl(tp)}</b><span>recebido</span></div><div><b>${brl(tot-tp)}</b><span>a receber</span></div>`}
 }
 $('loginF').addEventListener('submit',async e=>{e.preventDefault();$('lErr').textContent='';try{await api.login($('lEmail').value.trim(),$('lPass').value);$('lPass').value='';await refresh()}catch(x){$('lErr').textContent='E-mail ou senha incorretos.'}});
@@ -766,10 +825,11 @@ $('cSave').addEventListener('click',async()=>{
 $('vList').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   try{
-    if(b.dataset.av){const t=st.bilhetes.find(x=>x.id===b.dataset.av);if(t)wa(st.contatos[t.id],`Olá, ${t.nome}! ✅ Seu pagamento foi confirmado.\n\nSua aposta *Nº ${fmtId(t.id)}* no *Bolão dos Amigos* está *VALIDADA*.\n\nAcompanhe: ${location.href.split('#')[0]}#b-${t.id}\n\nBoa sorte! 🍀`);return}
-    if(b.dataset.ok)await api.validate(b.dataset.ok,true);
-    else if(b.dataset.un)await api.validate(b.dataset.un,false);
-    else if(b.dataset.del){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar';return}await api.delTicket(b.dataset.del)}
+    const L=v=>String(v||'').split(',').filter(Boolean);
+    if(b.dataset.av){const g=L(b.dataset.av).map(id=>st.bilhetes.find(x=>x.id===id)).filter(Boolean);if(g.length){const t=g[0];wa(st.contatos[t.id],`Olá, ${t.nome}! ✅ Seu pagamento foi confirmado.\n\n${g.length>1?`Suas ${g.length} apostas no *Bolão dos Amigos* estão *VALIDADAS*:\n`+g.map(x=>'• Nº '+fmtId(x.id)).join('\n'):`Sua aposta *Nº ${fmtId(t.id)}* no *Bolão dos Amigos* está *VALIDADA*.`}\n\nAcompanhe: ${location.href.split('#')[0]}#b-${t.id}\n\nBoa sorte! 🍀`)}return}
+    if(b.dataset.ok){b.disabled=true;for(const id of L(b.dataset.ok))if(!st.valid[id])await api.validate(id,true)}
+    else if(b.dataset.un){b.disabled=true;for(const id of L(b.dataset.un))await api.validate(id,false)}
+    else if(b.dataset.del){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent=L(b.dataset.del).length>1?'Confirmar (todas)':'Confirmar';return}b.disabled=true;for(const id of L(b.dataset.del))await api.delTicket(id)}
     await refresh();
   }catch(x){b.textContent='Erro'}
 });
