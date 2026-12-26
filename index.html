@@ -256,6 +256,13 @@ a{color:inherit}
 .tgrid tr.h{background:#fff3c2}
 .steps2{margin:10px 0 12px;padding-left:20px;font-size:14px;color:#3d4a43}.steps2 li{margin-bottom:6px}
 .btn.zap{background:#1fa855;color:#fff}
+.top10{display:grid;gap:6px}
+.tp{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-decoration:none;color:inherit;flex-wrap:wrap}
+.tp.l{border-color:var(--y);box-shadow:0 0 0 1px var(--y);background:linear-gradient(90deg,#fff6cc,#fff 70%)}
+.tp .ps{font:400 22px Anton,sans-serif;width:38px;text-align:center;flex:none}
+.tp .nm{flex:1;min-width:0}.tp .nm b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tp .nm small{font-size:12px;color:var(--mut)}
+.tp .pt{text-align:center;flex:none}.tp .pt b{display:block;font:400 28px/1 Anton,sans-serif}.tp .pt small{font-size:11px;color:var(--mut)}
+.tp .win{flex-basis:100%;text-align:center;background:var(--y);border-radius:10px;font-weight:800;padding:4px}
 .vsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}.vsum div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.vsum b{display:block;font:400 20px Anton,sans-serif}.vsum span{font-size:12px;color:var(--mut)}
 @media(max-width:520px){.vsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:#fff7d6;border:1px solid #f3d36b;border-radius:18px;padding:14px 16px;margin-bottom:14px}
@@ -340,6 +347,12 @@ a{color:inherit}
 </div>
 <div id="admBox" class="hide">
 <div class="adm">
+<h3>🏆 Top 10 da rodada</h3>
+<p class="hint" style="margin-top:0" id="topInfo">Só você vê. Apenas apostas validadas entram.</p>
+<div class="top10" id="top10"></div>
+<a class="btn o" href="#ranking" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:100%;margin-top:10px;min-height:46px;border-radius:14px;font-weight:700">Ver ranking completo</a>
+</div>
+<div class="adm">
 <h3>Configuração</h3>
 <div class="form" style="margin:0">
 <div><label for="cPix">Sua chave Pix</label><input id="cPix" placeholder="Celular no formato +5586981931921"></div>
@@ -362,11 +375,6 @@ a{color:inherit}
 </div>
 <div class="row" style="margin-top:10px"><button class="btn o" id="aNew">Começar nova rodada</button></div>
 <div class="hint" id="aMsg" style="margin-top:8px"></div>
-</div>
-<div class="adm">
-<h3>Ranking</h3>
-<p class="hint" style="margin-top:0">Só você vê. Mostra quem está na frente e o vencedor quando todos os resultados forem lançados.</p>
-<a class="btn" href="#ranking" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:100%">Ver ranking</a>
 </div>
 <div class="adm">
 <h3>Validar pagamentos</h3>
@@ -697,6 +705,12 @@ function renderAdmin(){
     {const f=st.rodada?.fecha_em?new Date(st.rodada.fecha_em):null,p=n=>String(n).padStart(2,'0');$('aFecha').value=f?`${f.getFullYear()}-${p(f.getMonth()+1)}-${p(f.getDate())}T${p(f.getHours())}:${p(f.getMinutes())}`:''}
     renderAdminGames();
   }
+  {const jg=st.rodada?.jogos||[],nres=jg.filter(g=>g.res).length,nj=jg.length;
+   const rk=st.bilhetes.filter(b=>st.valid[b.id]).map(b=>({...b,h:hits(b).h})).sort((a,b)=>b.h-a.h||String(a.criado).localeCompare(String(b.criado)));
+   let pos=0,last=null;rk.forEach((b,i)=>{if(b.h!==last){pos=i+1;last=b.h}b.pos=pos});
+   const lid=rk.length?rk.filter(b=>b.h===rk[0].h):[],fim=nj&&nres===nj;
+   $('topInfo').textContent=!rk.length?'Nenhuma aposta validada ainda.':fim?`Rodada encerrada (${nres}/${nj} resultados). ${lid.length>1?lid.length+' vencedores dividem':'Vencedor leva'} ${brl(st.cfg.premio/lid.length)}${lid.length>1?' cada':''}.`:`${nres} de ${nj} resultados lançados · ${rk.length} apostas validadas. Empatados ficam na mesma posição.`;
+   $('top10').innerHTML=rk.length?rk.slice(0,10).map(b=>`<a class="tp${b.pos===1&&nres?' l':''}" href="#b-${esc(b.id)}"><span class="ps">${b.pos}º</span><div class="nm"><b>${esc(b.nome)}</b><small>Nº ${esc(fmtId(b.id))}${st.contatos[b.id]?' · '+esc(fmtTel(st.contatos[b.id])):''}</small></div><div class="pt"><b>${b.h}</b><small>${b.h===1?'ponto':'pontos'}</small></div>${fim&&b.pos===1?`<span class="win">🏆 ${brl(st.cfg.premio/lid.length)}</span>`:''}</a>`).join(''):'<div class="msg">O top 10 aparece quando houver apostas validadas.</div>'}
   $('vList').innerHTML=st.bilhetes.length?[...st.bilhetes].sort((a,b)=>(st.valid[a.id]?1:0)-(st.valid[b.id]?1:0)||String(b.criado).localeCompare(String(a.criado))).map(b=>{const ok=st.valid[b.id],tel=st.contatos[b.id]||'';return`<div class="it"><a href="#b-${esc(b.id)}" style="text-decoration:none;color:inherit;flex:1 1 180px"><b>${esc(b.nome)}</b> <span class="pill ${ok?'':'r'}">${ok?'Validado':'Pendente'}</span><div class="s">Nº ${esc(fmtId(b.id))} · ${brl(b.valor)} · ${esc(fmtTel(tel))}</div></a><div class="row" style="flex:0 1 auto">${ok?`<button class="btn zap" data-av="${esc(b.id)}">Avisar</button><button class="btn o" data-un="${esc(b.id)}">Desfazer</button>`:`<button class="btn" data-ok="${esc(b.id)}">Validar</button><button class="btn r" data-del="${esc(b.id)}">Excluir</button>`}</div></div>`}).join(''):'<div class="msg">Nenhum bilhete ainda.</div>';
   {const tot=st.bilhetes.reduce((a,b)=>a+Number(b.valor||0),0),pg=st.bilhetes.filter(b=>st.valid[b.id]),tp=pg.reduce((a,b)=>a+Number(b.valor||0),0);$('vSum').innerHTML=`<div><b>${st.bilhetes.length}</b><span>bilhetes</span></div><div><b>${pg.length}</b><span>validados</span></div><div><b>${brl(tp)}</b><span>recebido</span></div><div><b>${brl(tot-tp)}</b><span>a receber</span></div>`}
 }
