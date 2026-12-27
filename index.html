@@ -422,7 +422,7 @@ a{color:inherit}
 <div class="row"><div><label for="cNome">Nome do recebedor</label><input id="cNome"></div><div><label for="cCid">Cidade</label><input id="cCid" placeholder="Teresina"></div></div>
 <div class="row"><div><label for="cValor">Valor do bilhete (R$)</label><input id="cValor" inputmode="decimal"></div><div><label for="cPremio">Prêmio (R$)</label><input id="cPremio" inputmode="decimal"></div></div>
 <div><label for="cWhats">Seu WhatsApp (recebe comprovantes)</label><input id="cWhats" inputmode="tel"></div>
-<div><label for="cOps">Quem usa o painel (nomes separados por vírgula; o 1º é o dono)</label><input id="cOps" placeholder="Lucas, Sócio"></div>
+<div><label for="cOps">Quem usa o painel (nomes separados por vírgula; o 1º é o dono)</label><input id="cOps" placeholder="Lucas, Alefe"></div>
 <button class="btn" id="cSave">Salvar configuração</button>
 <div class="hint" id="cMsg"></div>
 </div>
@@ -792,7 +792,7 @@ $('tNum').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').
 
 /* ================= admin ================= */
 let aJogos=null,cfgFilled=false;
-const ops=()=>String(st.cfg.operadores||'Lucas,Sócio').split(',').map(x=>x.trim()).filter(Boolean).slice(0,8);
+const ops=()=>String(st.cfg.operadores||'Lucas,Alefe').split(',').map(x=>x.trim()).filter(Boolean).slice(0,8);
 let operador=null;try{operador=localStorage.getItem('bolao-operador')}catch(e){}
 const souDono=()=>operador&&operador===ops()[0];
 let lanPicks=[];
@@ -896,7 +896,7 @@ $('aNew').addEventListener('click',async e=>{
   try{await api.saveRodada({id,status:'fechada',fecha_em:null,jogos:Array.from({length:N},()=>({casa:'',fora:'',quando:'',liga:'',res:''}))});aDirty=false;await api.saveCfg({rodada:id});$('aMsg').textContent='Nova rodada criada. Cadastre os jogos, salve e mude para "Aberta".';await refresh()}catch(x){$('aMsg').textContent='Não consegui criar.'}
 });
 $('cSave').addEventListener('click',async()=>{
-  const n={pix:$('cPix').value.trim(),nome:$('cNome').value.trim(),cidade:$('cCid').value.trim(),valor:num($('cValor').value)||10,premio:num($('cPremio').value)||500,whats:$('cWhats').value.trim(),operadores:$('cOps').value.split(',').map(x=>x.trim()).filter(Boolean).join(',')||'Lucas,Sócio'};
+  const n={pix:$('cPix').value.trim(),nome:$('cNome').value.trim(),cidade:$('cCid').value.trim(),valor:num($('cValor').value)||10,premio:num($('cPremio').value)||500,whats:$('cWhats').value.trim(),operadores:$('cOps').value.split(',').map(x=>x.trim()).filter(Boolean).join(',')||'Lucas,Alefe'};
   try{await api.saveCfg(n);$('cMsg').textContent='Configuração salva ✔';await refresh()}catch(x){$('cMsg').textContent='Não consegui salvar.'}
 });
 $('vList').addEventListener('click',async e=>{

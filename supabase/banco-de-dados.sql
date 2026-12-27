@@ -237,8 +237,8 @@ grant execute on function buscar_pedido(text), buscar_bilhetes(text[]) to anon, 
 -- ===== Painel com sócio (mesmo conteúdo de operadores.sql) =====
 alter table bilhetes   add column if not exists vendedor text;
 alter table validacoes add column if not exists por text;
-alter table config     add column if not exists operadores text default 'Lucas,Sócio';
-update config set operadores = coalesce(nullif(operadores,''), 'Lucas,Sócio') where id = 1;
+alter table config     add column if not exists operadores text default 'Lucas,Alefe';
+update config set operadores = coalesce(nullif(operadores,''), 'Lucas,Alefe') where id = 1;
 
 alter table bilhetes   drop constraint if exists bilhetes_vendedor_tam;
 alter table bilhetes   add  constraint bilhetes_vendedor_tam check (vendedor is null or char_length(vendedor) <= 30);
