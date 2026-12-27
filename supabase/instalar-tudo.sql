@@ -350,3 +350,11 @@ insert into rodadas (id, status, fecha_em, jogos) values ('R01', 'aberta', '2026
 on conflict (id) do update set jogos = excluded.jogos, status = excluded.status, fecha_em = excluded.fecha_em;
 
 update config set rodada = 'R01' where id = 1;
+
+-- ===== Senha do dono e nome do sócio =====
+alter table config add column if not exists pin_dono text;
+update config set operadores = 'Lucas,Alefe',
+       pin_dono = '1eb38aa17d05af002d7cfde5acb79ee7922ee50951b615a92e9057c0c47dd212'
+ where id = 1;
+update bilhetes   set vendedor = 'Alefe' where vendedor = 'Sócio';
+update validacoes set por      = 'Alefe' where por      = 'Sócio';

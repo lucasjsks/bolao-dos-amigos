@@ -259,6 +259,7 @@ a{color:inherit}
 .btn.zap{background:#1fa855;color:#fff}
 .opbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px;margin-bottom:10px}
 .opbar .btn.o{color:#fff;border-color:#ffffff55;min-height:34px;background:transparent}.opbar b{color:var(--y)}
+.pinf{width:100%}.pinf input{flex:1 1 120px;min-height:46px;font-size:20px;letter-spacing:6px;text-align:center;background:#fff;color:#111}.pinf .err{color:#ffb3a8;min-height:0;margin-top:4px}
 .opch{display:flex;gap:8px;flex-wrap:wrap;width:100%;margin-top:6px}.opch .btn{flex:1 1 120px;min-height:46px}
 .lg2{display:grid;gap:3px}.lr{display:grid;grid-template-columns:20px minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:3px 6px}
 .lr .ln{font:400 13px Anton,sans-serif;text-align:center}.lr .lt{font:700 13px "Barlow Condensed",sans-serif;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lr .lt.h{text-align:right}
@@ -423,6 +424,7 @@ a{color:inherit}
 <div class="row"><div><label for="cValor">Valor do bilhete (R$)</label><input id="cValor" inputmode="decimal"></div><div><label for="cPremio">Prêmio (R$)</label><input id="cPremio" inputmode="decimal"></div></div>
 <div><label for="cWhats">Seu WhatsApp (recebe comprovantes)</label><input id="cWhats" inputmode="tel"></div>
 <div><label for="cOps">Quem usa o painel (nomes separados por vírgula; o 1º é o dono)</label><input id="cOps" placeholder="Lucas, Alefe"></div>
+<div><label for="cPin">Nova senha do dono (deixe vazio para manter)</label><input id="cPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></div>
 <button class="btn" id="cSave">Salvar configuração</button>
 <div class="hint" id="cMsg"></div>
 </div>
@@ -795,6 +797,8 @@ let aJogos=null,cfgFilled=false;
 const ops=()=>String(st.cfg.operadores||'Lucas,Alefe').split(',').map(x=>x.trim()).filter(Boolean).slice(0,8);
 let operador=null;try{operador=localStorage.getItem('bolao-operador')}catch(e){}
 const souDono=()=>operador&&operador===ops()[0];
+const hashPin=async p=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bolao-dos-amigos:'+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+let pedePin=false,pinOk=false;
 let lanPicks=[];
 function renderLan(){
   const j=st.rodada?.jogos||[],ab=estaAberta(st.rodada);
@@ -814,7 +818,13 @@ function renderCtl(){
   $('ctlInfo').textContent=`Rodada ${st.rodada?.id||'—'} · ${bs.length} apostas no total`;
   $('ctl').innerHTML=`<table class="ctlt"><thead><tr><th></th><th>Apostas lançadas</th><th>Pagas</th><th>Validou</th></tr></thead><tbody>${lin.map(l=>`<tr><td><b>${esc(l.n==='Site'?'🌐 Site':l.n)}</b></td><td>${l.lc} · ${brl(l.lv)}</td><td>${brl(l.lp)}</td><td>${l.n==='Site'?'—':l.vc+' · '+brl(l.vv)}</td></tr>`).join('')}</tbody></table>`;
 }
-$('opBar').addEventListener('click',e=>{const b=e.target.closest('[data-op]');if(b){operador=b.dataset.op;try{localStorage.setItem('bolao-operador',operador)}catch(x){}cfgFilled=false;renderAdmin();return}
+const usarComo=n=>{operador=n;pedePin=false;try{localStorage.setItem('bolao-operador',operador)}catch(x){}cfgFilled=false;renderAdmin()};
+$('opBar').addEventListener('submit',async e=>{if(e.target.id!=='pinF')return;e.preventDefault();const v=$('pinIn').value.trim();
+  const ok=st.cfg.pin_dono?(await hashPin(v))===st.cfg.pin_dono:true;
+  if(ok){pinOk=true;usarComo(ops()[0])}else{$('pinErr').textContent='Senha incorreta.';$('pinIn').value='';$('pinIn').focus()}});
+$('opBar').addEventListener('click',e=>{if(e.target.closest('#pinX')){pedePin=false;renderAdmin();return}
+  if(e.target.closest('#opTroca'))pinOk=false;
+  const b=e.target.closest('[data-op]');if(b){if(b.dataset.op===ops()[0]&&st.cfg.pin_dono){pedePin=true;operador=null;renderAdmin();setTimeout(()=>$('pinIn')?.focus(),50);return}usarComo(b.dataset.op);return}
   if(e.target.closest('#opTroca')){operador=null;try{localStorage.removeItem('bolao-operador')}catch(x){}renderAdmin()}});
 $('lanGames').addEventListener('click',e=>{const b=e.target.closest('[data-lo]');if(!b)return;const p=lanPicks[+b.dataset.li],o=b.dataset.lo,k=p.indexOf(o);k<0?p.push(o):p.splice(k,1);b.classList.toggle('sel',k<0);lanCalc()});
 $('lnOk').addEventListener('click',async()=>{
@@ -843,7 +853,8 @@ function renderAdmin(){
   $('loginBox').classList.toggle('hide',isAdmin);$('admBox').classList.toggle('hide',!isAdmin);$('aOut').classList.toggle('hide',!isAdmin);
   if(!isAdmin)return;
   if(operador&&!ops().includes(operador))operador=null;
-  $('opBar').innerHTML=operador?`<span>Usando como <b>${esc(operador)}</b>${souDono()?' · dono':''}</span><button class="btn o" id="opTroca" type="button">Trocar</button>`:`<b>Quem está usando o painel?</b><div class="opch">${ops().map(n=>`<button class="btn y" data-op="${esc(n)}" type="button">${esc(n)}</button>`).join('')}</div>`;
+  if(operador&&operador===ops()[0]&&st.cfg.pin_dono&&!pinOk){operador=null;pedePin=true}
+  $('opBar').innerHTML=pedePin?`<form id="pinF" class="pinf"><b>Senha de ${esc(ops()[0])}</b><div class="opch"><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••" aria-label="Senha do dono"><button class="btn y" type="submit">Entrar</button><button class="btn o" type="button" id="pinX">Voltar</button></div><div class="err" id="pinErr"></div></form>`:operador?`<span>Usando como <b>${esc(operador)}</b>${souDono()?' · dono':''}</span><button class="btn o" id="opTroca" type="button">Trocar</button>`:`<b>Quem está usando o painel?</b><div class="opch">${ops().map(n=>`<button class="btn y" data-op="${esc(n)}" type="button">${esc(n)}</button>`).join('')}</div>`;
   $('admMain').classList.toggle('hide',!operador);
   document.querySelectorAll('#admMain .so-dono').forEach(el=>el.classList.toggle('hide',!souDono()));
   if(!operador)return;
@@ -897,6 +908,7 @@ $('aNew').addEventListener('click',async e=>{
 });
 $('cSave').addEventListener('click',async()=>{
   const n={pix:$('cPix').value.trim(),nome:$('cNome').value.trim(),cidade:$('cCid').value.trim(),valor:num($('cValor').value)||10,premio:num($('cPremio').value)||500,whats:$('cWhats').value.trim(),operadores:$('cOps').value.split(',').map(x=>x.trim()).filter(Boolean).join(',')||'Lucas,Alefe'};
+  {const np=$('cPin').value.trim();if(np){if(np.length<4){$('cMsg').textContent='A senha precisa ter pelo menos 4 dígitos.';return}n.pin_dono=await hashPin(np);$('cPin').value=''}}
   try{await api.saveCfg(n);$('cMsg').textContent='Configuração salva ✔';await refresh()}catch(x){$('cMsg').textContent='Não consegui salvar.'}
 });
 $('vList').addEventListener('click',async e=>{
