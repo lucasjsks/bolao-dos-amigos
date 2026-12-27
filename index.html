@@ -193,7 +193,7 @@ a{color:inherit}
 
 .tn{display:flex;align-items:center;gap:6px;line-height:1.1}.tn.r{justify-content:flex-end;text-align:right}
 .tgrid .cr{box-shadow:0 0 0 1px #e3ebe5}
-.ups{display:flex;gap:8px;grid-column:1/-1}.up{flex:1;display:flex;align-items:center;gap:8px;border:1px dashed var(--line);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--mut);cursor:pointer;min-height:44px}.up input{position:absolute;width:1px;height:1px;opacity:0}
+.ups{display:flex;gap:8px;grid-column:1/-1}.up{flex:1;display:flex;align-items:center;gap:8px;border:1px dashed var(--line);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--mut);cursor:pointer;min-height:44px}.up{position:relative;overflow:hidden}.up input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
 .day{font:800 15px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--ink);margin:22px 0 10px;display:flex;align-items:center;gap:10px}
 .day::after{content:"";flex:1;height:1px;background:var(--line)}
 .game{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px 10px;margin-bottom:8px;box-shadow:0 1px 6px #00000008;transition:border-color .2s}
@@ -360,8 +360,10 @@ a{color:inherit}
 #v-admin .ag{gap:5px;margin-bottom:7px;padding-bottom:7px}
 #v-admin .ag .w{font-size:12px}
 #v-admin .ag{grid-template-columns:repeat(6,minmax(0,1fr))}#v-admin .ag .w{grid-column:1/-1}#v-admin .ag input{grid-column:span 3}
-#v-admin .ups{display:contents}#v-admin .up{order:1;grid-column:span 1;min-height:36px;padding:0;justify-content:center;border-radius:9px}#v-admin .up+.up{order:3}#v-admin .up span{display:none}
-#v-admin .res{order:2;grid-column:span 4;gap:4px}#v-admin .res button{min-height:36px;font-size:14px;padding:0 4px}
+#v-admin .ups{display:none;grid-column:1/-1;gap:6px}#v-admin .ag.esc .ups{display:flex}#v-admin .up{flex:1;min-height:38px;padding:0 10px;justify-content:flex-start;border-radius:9px}#v-admin .up span{display:inline;font-size:12.5px}
+#v-admin .jh{display:flex;justify-content:space-between;align-items:center}#v-admin .esc-t{min-height:28px;padding:0 10px;border-radius:8px;background:transparent;border:1px solid var(--line);color:var(--mut);font-size:12px;font-weight:700}
+#v-admin .ag.esc .esc-t{background:var(--ink);color:#fff;border-color:var(--ink)}
+#v-admin .res{grid-column:1/-1;gap:5px}#v-admin .res button{min-height:40px;font-size:15px;padding:0 4px}
 #v-admin .vsum{gap:5px;margin-bottom:8px}#v-admin .vsum div{padding:6px}#v-admin .vsum b{font-size:17px}#v-admin .vsum span{font-size:11px}
 #v-admin .list{gap:5px}#v-admin .it{padding:8px 10px;border-radius:11px;gap:6px}#v-admin .it b{font-size:15px}#v-admin .it .s{font-size:12px}
 #v-admin .it .btn{min-height:34px;font-size:13px;padding:0 10px}#v-admin .it .row>*{flex:0 0 auto}
@@ -762,7 +764,7 @@ $('tNum').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').
 
 /* ================= admin ================= */
 let aJogos=null,cfgFilled=false;
-function renderAdminGames(){$('aGames').innerHTML=aJogos.map((g,i)=>`<div class="ag"><div class="w hint"><b>Jogo ${i+1}</b></div>
+function renderAdminGames(){$('aGames').innerHTML=aJogos.map((g,i)=>`<div class="ag"><div class="w hint jh"><b>Jogo ${i+1}</b><button type="button" class="esc-t" data-esc="${i}">Trocar escudos</button></div>
 <input data-i="${i}" data-k="casa" placeholder="Casa" value="${esc(g.casa)}" aria-label="Time da casa, jogo ${i+1}"><input data-i="${i}" data-k="fora" placeholder="Visitante" value="${esc(g.fora)}" aria-label="Visitante, jogo ${i+1}">
 <input data-i="${i}" data-k="quando" placeholder="26/12 09:30" value="${esc(g.quando)}" aria-label="Data e hora, jogo ${i+1}"><input data-i="${i}" data-k="liga" placeholder="Campeonato" value="${esc(g.liga)}" aria-label="Campeonato, jogo ${i+1}">
 <div class="ups"><label class="up" title="Trocar escudo da casa">${crest(g.casa,g.ec,'sm')}<span>Escudo casa</span><input type="file" accept="image/*" data-i="${i}" data-e="ec"></label><label class="up" title="Trocar escudo do visitante">${crest(g.fora,g.ef,'sm')}<span>Escudo fora</span><input type="file" accept="image/*" data-i="${i}" data-e="ef"></label></div>
@@ -799,6 +801,7 @@ $('aOut').addEventListener('click',async()=>{await api.logout();cfgFilled=false;
 $('aGames').addEventListener('input',e=>{const t=e.target;aDirty=true;if(t.dataset.k)aJogos[+t.dataset.i][t.dataset.k]=t.value});
 $('aGames').addEventListener('change',e=>{const t=e.target;if(!t.dataset.e||!t.files?.[0])return;aDirty=true;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,96,96);const k=Math.min(84/im.width,84/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(96-w)/2,(96-h)/2,w,h);const u=c.toDataURL('image/webp',.8);aJogos[+t.dataset.i][t.dataset.e]=u.startsWith('data:image/webp')?u:c.toDataURL('image/png');const ph=t.parentNode.querySelector('.cr');if(ph)ph.outerHTML=crest('',aJogos[+t.dataset.i][t.dataset.e],'sm');$('aMsg').textContent='Escudo carregado — toque em Salvar jogos.'};im.src=fr.result};fr.readAsDataURL(t.files[0])});
 $('aGames').addEventListener('click',async e=>{
+  const tg=e.target.closest('[data-esc]');if(tg){tg.closest('.ag').classList.toggle('esc');return}
   const b=e.target.closest('[data-r]');if(!b)return;const g=aJogos[+b.dataset.i];g.res=g.res===b.dataset.r?'':b.dataset.r;
   b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x.dataset.r===g.res));
   if(st.rodada){try{await api.saveRodada({...st.rodada,jogos:aJogos});aDirty=false;b.blur();await refresh()}catch(x){$('aMsg').textContent='Não salvou o resultado.'}}
