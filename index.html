@@ -867,19 +867,20 @@ function renderAdmin(){
     {const f=st.rodada?.fecha_em?new Date(st.rodada.fecha_em):null,p=n=>String(n).padStart(2,'0');$('aFecha').value=f?`${f.getFullYear()}-${p(f.getMonth()+1)}-${p(f.getDate())}T${p(f.getHours())}:${p(f.getMinutes())}`:''}
     renderAdminGames();
   }
+  const B=souDono()?st.bilhetes:st.bilhetes.filter(b=>!st.valid[b.id]||st.valid[b.id]===operador);
   {const jg=st.rodada?.jogos||[],nres=jg.filter(g=>g.res).length,nj=jg.length;
-   const rk=st.bilhetes.filter(b=>st.valid[b.id]).map(b=>({...b,h:hits(b).h})).sort((a,b)=>b.h-a.h||String(a.criado).localeCompare(String(b.criado)));
+   const rk=B.filter(b=>st.valid[b.id]).map(b=>({...b,h:hits(b).h})).sort((a,b)=>b.h-a.h||String(a.criado).localeCompare(String(b.criado)));
    let pos=0,last=null;rk.forEach((b,i)=>{if(b.h!==last){pos=i+1;last=b.h}b.pos=pos});
    const lid=rk.length?rk.filter(b=>b.h===rk[0].h):[],fim=nj&&nres===nj;
    $('topInfo').textContent=!rk.length?'Nenhuma aposta validada ainda.':fim?`Rodada encerrada (${nres}/${nj} resultados). ${lid.length>1?lid.length+' vencedores dividem':'Vencedor leva'} ${brl(st.cfg.premio/lid.length)}${lid.length>1?' cada':''}.`:`${nres} de ${nj} resultados lançados · ${rk.length} apostas validadas. Empatados ficam na mesma posição.`;
    $('top10').innerHTML=rk.length?rk.slice(0,10).map(b=>`<a class="tp${b.pos===1&&nres?' l':''}" href="#b-${esc(b.id)}"><span class="ps">${b.pos}º</span><div class="nm"><b>${esc(b.nome)}</b><small>Nº ${esc(fmtId(b.id))}${st.contatos[b.id]?' · '+esc(fmtTel(st.contatos[b.id])):''}</small></div><div class="pt"><b>${b.h}</b><small>${b.h===1?'ponto':'pontos'}</small></div>${fim&&b.pos===1?`<span class="win">🏆 ${brl(st.cfg.premio/lid.length)}</span>`:''}</a>`).join(''):'<div class="msg">O top 10 aparece quando houver apostas validadas.</div>'}
-  {const grupos={};st.bilhetes.forEach(b=>{(grupos[chave(b)]=grupos[chave(b)]||[]).push(b)});
+  {const grupos={};B.forEach(b=>{(grupos[chave(b)]=grupos[chave(b)]||[]).push(b)});
    const gl=Object.values(grupos).map(g=>g.sort(ordem));
    const okG=g=>g.every(b=>st.valid[b.id]);
    gl.sort((a,b)=>(okG(a)?1:0)-(okG(b)?1:0)||String(b[0].criado).localeCompare(String(a[0].criado)));
    $('vList').innerHTML=gl.length?gl.map(g=>{const ok=okG(g),parc=!ok&&g.some(b=>st.valid[b.id]),ids=g.map(b=>b.id).join(','),tel=st.contatos[g[0].id]||'',tot=g.reduce((a,b)=>a+Number(b.valor||0),0);
      return`<div class="it"><a href="#b-${esc(g[0].id)}" style="text-decoration:none;color:inherit;flex:1 1 180px"><b>${esc(g[0].nome)}</b> <span class="pill ${ok?'':'r'}">${ok?'Validado':parc?'Parcial':'Pendente'}</span>${g.length>1?` <span class="pill y">${g.length} apostas</span>`:''}<div class="s">${g.map(b=>'Nº '+esc(fmtId(b.id))).join(' · ')}</div><div class="s"><b style="font-size:13px;color:var(--ink)">${brl(tot)}</b> · ${esc(fmtTel(tel))}</div>${g[0].vendedor||ok?`<div class="s">${g[0].vendedor?'✍️ lançada por <b>'+esc(g[0].vendedor)+'</b>':'🌐 feita no site'}${ok&&typeof st.valid[g[0].id]==='string'&&st.valid[g[0].id]!=='✓'?' · ✅ validada por <b>'+esc(st.valid[g[0].id])+'</b>':''}</div>`:''}</a><div class="row" style="flex:0 1 auto">${ok?`<button class="btn zap" data-av="${esc(ids)}">Avisar</button>${souDono()?`<button class="btn o" data-un="${esc(ids)}">Desfazer</button>`:''}`:`<button class="btn" data-ok="${esc(ids)}">Validar${g.length>1?' tudo':''}</button>${souDono()?`<button class="btn r" data-del="${esc(ids)}">Excluir</button>`:''}`}</div></div>`}).join(''):'<div class="msg">Nenhum bilhete ainda.</div>'}
-  {const tot=st.bilhetes.reduce((a,b)=>a+Number(b.valor||0),0),pg=st.bilhetes.filter(b=>st.valid[b.id]),tp=pg.reduce((a,b)=>a+Number(b.valor||0),0);$('vSum').innerHTML=`<div><b>${st.bilhetes.length}</b><span>bilhetes</span></div><div><b>${pg.length}</b><span>validados</span></div><div><b>${brl(tp)}</b><span>recebido</span></div><div><b>${brl(tot-tp)}</b><span>a receber</span></div>`}
+  {const tot=B.reduce((a,b)=>a+Number(b.valor||0),0),pg=B.filter(b=>st.valid[b.id]),tp=pg.reduce((a,b)=>a+Number(b.valor||0),0);$('vSum').innerHTML=`<div><b>${B.length}</b><span>bilhetes</span></div><div><b>${pg.length}</b><span>validados</span></div><div><b>${brl(tp)}</b><span>recebido</span></div><div><b>${brl(tot-tp)}</b><span>a receber</span></div>`}
 }
 $('loginF').addEventListener('submit',async e=>{e.preventDefault();$('lErr').textContent='';try{await api.login($('lEmail').value.trim(),$('lPass').value);$('lPass').value='';await refresh()}catch(x){$('lErr').textContent='E-mail ou senha incorretos.'}});
 $('aOut').addEventListener('click',async()=>{await api.logout();cfgFilled=false;render()});
