@@ -277,6 +277,10 @@ a{color:inherit}
 .tp .ps{font:400 22px Anton,sans-serif;width:38px;text-align:center;flex:none}
 .tp .nm{flex:1;min-width:0}.tp .nm b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tp .nm small{font-size:12px;color:var(--mut)}
 .tp .pt{text-align:center;flex:none}.tp .pt b{display:block;font:400 28px/1 Anton,sans-serif}.tp .pt small{font-size:11px;color:var(--mut)}
+#hRkBox{padding-top:20px}#hRkBox h2{font-size:26px}#hRkSub{font-size:12.5px;margin:2px 0 8px!important;line-height:1.35}
+#hRk{gap:4px}#hRk .tp{padding:5px 10px;gap:8px;border-radius:10px;flex-wrap:nowrap}#hRk .tp .ps{font-size:17px;width:26px}
+#hRk .tp .nm b{font-size:14px}#hRk .tp .nm small{font-size:11px;line-height:1.2}#hRk .tp .pt{display:flex;align-items:baseline;gap:3px}#hRk .tp .pt b{font-size:20px;display:inline}#hRk .tp .pt small{font-size:10px}
+#hRk .tp .win{flex:none;flex-basis:auto;padding:2px 8px;font-size:12.5px;border-radius:8px;order:5}
 .tp.eu{border-color:#11713a;box-shadow:0 0 0 1px #11713a}.tp .eu-t{display:inline-block;margin-left:6px;background:#11713a;color:#fff;border-radius:6px;font-size:10.5px;font-weight:800;padding:1px 6px;vertical-align:middle}
 .tp .win{flex-basis:100%;text-align:center;background:var(--y);border-radius:10px;font-weight:800;padding:4px}
 .vsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}.vsum div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.vsum b{display:block;font:400 20px Anton,sans-serif}.vsum span{font-size:12px;color:var(--mut)}
@@ -610,8 +614,8 @@ function render(){
    if(k&&k.total){
      const meus=new Set(mine.filter(x=>/^\d{8}$/.test(x)).map(x=>x.slice(-4))),lid=k.lista.filter(x=>x.pos===1).length,cada=k.fim&&lid?Number(c.premio||0)/lid:0;
      $('hRkInfo').textContent=k.nres?`${k.nres} de ${k.n} resultados`:'';
-     $('hRkSub').textContent=!k.nres?`${k.total} ${k.total===1?'aposta validada':'apostas validadas'}. Os pontos aparecem quando sair o primeiro resultado.`:k.fim?(lid>1?`Rodada encerrada! ${lid} ganhadores dividem o prêmio.`:'Rodada encerrada! Parabéns ao ganhador.'):'Ao vivo: os nomes aparecem quando a rodada terminar. Confira pelo final do número da sua aposta.';
-     $('hRk').innerHTML=k.nres?k.lista.map(x=>{const eu=meus.has(x.final);return`<div class="tp${x.pos===1?' l':''}${eu?' eu':''}"><span class="ps">${x.pos}º</span><div class="nm"><b>${x.nome?esc(x.nome):'Aposta Nº •••• '+esc(x.final)}${eu?'<span class="eu-t">VOCÊ</span>':''}</b><small>${x.nome?'Nº •••• '+esc(x.final):'nome revelado no fim da rodada'}</small></div><div class="pt"><b>${x.pontos}</b><small>${x.pontos===1?'ponto':'pontos'}</small></div>${k.fim&&x.pos===1?`<span class="win">🏆 ${brl(cada)}</span>`:''}</div>`}).join(''):'';
+     $('hRkSub').textContent=!k.nres?`${k.total} ${k.total===1?'aposta validada':'apostas validadas'}. Os pontos aparecem quando sair o primeiro resultado.`:k.fim?(lid>1?`Rodada encerrada! ${lid} ganhadores dividem o prêmio.`:'Rodada encerrada! Parabéns ao ganhador.'):'Ao vivo · nomes revelados no fim da rodada. Ache a sua pelo final do número.';
+     $('hRk').innerHTML=k.nres?k.lista.map(x=>{const eu=meus.has(x.final);return`<div class="tp${x.pos===1?' l':''}${eu?' eu':''}"><span class="ps">${x.pos}º</span><div class="nm"><b>${x.nome?esc(x.nome):'Aposta Nº •••• '+esc(x.final)}${eu?'<span class="eu-t">VOCÊ</span>':''}</b>${x.nome?'<small>Nº •••• '+esc(x.final)+'</small>':''}</div><div class="pt"><b>${x.pontos}</b><small>${x.pontos===1?'ponto':'pontos'}</small></div>${k.fim&&x.pos===1?`<span class="win">🏆 ${brl(cada)}</span>`:''}</div>`}).join(''):'';
    }}
   $('hGames').innerHTML=r?.jogos?.length?r.jogos.map(g=>`<div class="gs"><div class="q">${esc(g.liga||'')}</div><div class="vs">${crest(g.casa,g.ec,'lg')}<span>x</span>${crest(g.fora,g.ef,'lg')}</div><b>${esc(g.casa)}</b><b>${esc(g.fora)}</b><div class="q when">${esc(fmtQ(g.quando))}</div>${g.res?`<div class="q">Resultado: <em>${g.res==='1'?'Casa':g.res==='X'?'Empate':'Fora'}</em></div>`:''}</div>`).join(''):`<div class="msg" style="flex:1">${loaded?'Os jogos aparecem aqui quando a rodada abrir.':'Carregando os jogos…'}</div>`;
   const rk=vb.map(b=>({...b,...hits(b)})).sort((a,b)=>b.h-a.h||String(a.criado).localeCompare(String(b.criado)));
