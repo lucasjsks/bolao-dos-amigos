@@ -162,6 +162,11 @@ a{color:inherit}
 .gs b{display:block;font:700 19px "Barlow Condensed",sans-serif;margin-top:4px;line-height:1.15}
 .gs em{font-style:normal;color:#11713a;font-weight:700}
 </style>
+<div class="wrap sec hide" id="hRkBox">
+<div style="display:flex;justify-content:space-between;align-items:end;gap:10px"><h2>🏆 Ranking</h2><span class="hint" id="hRkInfo" style="white-space:nowrap"></span></div>
+<p class="hint" id="hRkSub" style="margin:4px 0 10px"></p>
+<div class="top10" id="hRk"></div>
+</div>
 <div class="wrap sec">
 <h2>Como funciona</h2>
 <div class="steps">
@@ -272,6 +277,7 @@ a{color:inherit}
 .tp .ps{font:400 22px Anton,sans-serif;width:38px;text-align:center;flex:none}
 .tp .nm{flex:1;min-width:0}.tp .nm b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tp .nm small{font-size:12px;color:var(--mut)}
 .tp .pt{text-align:center;flex:none}.tp .pt b{display:block;font:400 28px/1 Anton,sans-serif}.tp .pt small{font-size:11px;color:var(--mut)}
+.tp.eu{border-color:#11713a;box-shadow:0 0 0 1px #11713a}.tp .eu-t{display:inline-block;margin-left:6px;background:#11713a;color:#fff;border-radius:6px;font-size:10.5px;font-weight:800;padding:1px 6px;vertical-align:middle}
 .tp .win{flex-basis:100%;text-align:center;background:var(--y);border-radius:10px;font-weight:800;padding:4px}
 .vsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}.vsum div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.vsum b{display:block;font:400 20px Anton,sans-serif}.vsum span{font-size:12px;color:var(--mut)}
 @media(max-width:520px){.vsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -494,6 +500,9 @@ if(DEMO){
     async getTicket(id){const t=mem.bil.find(b=>b.id===id);if(!t)return null;const k=t.pedido||t.id;const g=mem.bil.filter(b=>(b.pedido||b.id)===k).sort((a,b)=>ordem(a,b));return{group:g.map(b=>({t:{...b},valid:!!mem.val[b.id]})),rodada:JSON.parse(JSON.stringify(mem.rod[t.rodada]||null))}},
     async addTicket(t,w){mem.bil.push({...t,criado:new Date().toISOString()});if(w)mem.con[t.id]=w},
     async saveCfg(c){Object.assign(mem.cfg,c)},
+    async ranking(){const r=mem.rod[mem.cfg.rodada];if(!r)return null;const j=r.jogos||[],n=j.length,nres=j.filter(g=>g.res).length,fim=r.status==='encerrada'||(n>0&&nres===n);
+      const pts=mem.bil.filter(b=>b.rodada===r.id&&mem.val[b.id]).map(b=>({id:b.id,nome:b.nome,criado:b.criado,pontos:j.reduce((a,g,i)=>a+(g.res&&b.palpites[i]?.includes(g.res)?1:0),0)})).sort((a,b)=>b.pontos-a.pontos||String(a.criado).localeCompare(String(b.criado))||a.id.localeCompare(b.id));
+      return{rodada:r.id,n,nres,fim,total:pts.length,lista:pts.slice(0,10).map(p=>({pos:1+pts.filter(q=>q.pontos>p.pontos).length,pontos:p.pontos,final:p.id.slice(-4),nome:fim?p.nome:null}))}},
     async saveRodada(r){mem.rod[r.id]=JSON.parse(JSON.stringify(r))},
     async validate(id,on,por){on?mem.val[id]=por||'✓':delete mem.val[id]},
     async delTicket(id){mem.bil=mem.bil.filter(b=>b.id!==id);delete mem.val[id]},
@@ -527,11 +536,12 @@ if(DEMO){
     async delTicket(id){chk(await sb.from('bilhetes').delete().eq('id',id))},
     async login(e,p){const{error}=await sb.auth.signInWithPassword({email:e,password:p});if(error)throw error;isAdmin=true},
     async logout(){await sb.auth.signOut();isAdmin=false},
+    async ranking(){return chk(await sb.rpc('ranking_publico'))},
     async session(){const{data}=await sb.auth.getSession();return!!data.session}
   };
 }
 async function refresh(){
-  try{const d=await api.load();loaded=true;st={...st,...d,cfg:{...st.cfg,...d.cfg}};if(st.rodada?.id!==lastRod){lastRod=st.rodada?.id;picks=blank()}render()}
+  try{const d=await api.load();try{d.rk=await api.ranking()}catch(x){console.warn(x);d.rk=null}loaded=true;st={...st,...d,cfg:{...st.cfg,...d.cfg}};if(st.rodada?.id!==lastRod){lastRod=st.rodada?.id;picks=blank()}render()}
   catch(e){console.error(e);$('hStatus').textContent='Sem conexão com o bolão'}
 }
 let lastRod=null,loaded=false;
@@ -595,6 +605,14 @@ function render(){
   $('hStatus').textContent=!r?(loaded?'Nenhuma rodada no momento':'Carregando…'):aberta?'Palpites abertos · Rodada '+r.id:r.status!=='encerrada'?'Bola rolando · palpites fechados':'Rodada encerrada';
   
   tick();
+  {const k=st.rk,box=$('hRkBox');
+   box.classList.toggle('hide',!k||!k.rodada||k.rodada!==r?.id||!k.total);
+   if(k&&k.total){
+     const meus=new Set(mine.filter(x=>/^\d{8}$/.test(x)).map(x=>x.slice(-4))),lid=k.lista.filter(x=>x.pos===1).length,cada=k.fim&&lid?Number(c.premio||0)/lid:0;
+     $('hRkInfo').textContent=k.nres?`${k.nres} de ${k.n} resultados`:'';
+     $('hRkSub').textContent=!k.nres?`${k.total} ${k.total===1?'aposta validada':'apostas validadas'}. Os pontos aparecem quando sair o primeiro resultado.`:k.fim?(lid>1?`Rodada encerrada! ${lid} ganhadores dividem o prêmio.`:'Rodada encerrada! Parabéns ao ganhador.'):'Ao vivo: os nomes aparecem quando a rodada terminar. Confira pelo final do número da sua aposta.';
+     $('hRk').innerHTML=k.nres?k.lista.map(x=>{const eu=meus.has(x.final);return`<div class="tp${x.pos===1?' l':''}${eu?' eu':''}"><span class="ps">${x.pos}º</span><div class="nm"><b>${x.nome?esc(x.nome):'Aposta Nº •••• '+esc(x.final)}${eu?'<span class="eu-t">VOCÊ</span>':''}</b><small>${x.nome?'Nº •••• '+esc(x.final):'nome revelado no fim da rodada'}</small></div><div class="pt"><b>${x.pontos}</b><small>${x.pontos===1?'ponto':'pontos'}</small></div>${k.fim&&x.pos===1?`<span class="win">🏆 ${brl(cada)}</span>`:''}</div>`}).join(''):'';
+   }}
   $('hGames').innerHTML=r?.jogos?.length?r.jogos.map(g=>`<div class="gs"><div class="q">${esc(g.liga||'')}</div><div class="vs">${crest(g.casa,g.ec,'lg')}<span>x</span>${crest(g.fora,g.ef,'lg')}</div><b>${esc(g.casa)}</b><b>${esc(g.fora)}</b><div class="q when">${esc(fmtQ(g.quando))}</div>${g.res?`<div class="q">Resultado: <em>${g.res==='1'?'Casa':g.res==='X'?'Empate':'Fora'}</em></div>`:''}</div>`).join(''):`<div class="msg" style="flex:1">${loaded?'Os jogos aparecem aqui quando a rodada abrir.':'Carregando os jogos…'}</div>`;
   const rk=vb.map(b=>({...b,...hits(b)})).sort((a,b)=>b.h-a.h||String(a.criado).localeCompare(String(b.criado)));
   const nres=r?.jogos?.filter(g=>g.res).length||0;
